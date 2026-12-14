@@ -2,6 +2,7 @@
 /.build
 /Packages
 /*.xcodeproj
+/Examples/*.xcodeproj
 xcuserdata/
 DerivedData/
 .swiftpm/config/registries.json

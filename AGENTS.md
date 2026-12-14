@@ -24,8 +24,8 @@
   just analyze
   just test
   just build -configuration Release
-  just example Example-SwiftUI -configuration Release
-  just example Example-UIKit -configuration Release
+  just build-example iOS-SwiftUI -configuration Release
+  just build-example iOS-UIKit -configuration Release
   ```
 
 - Use `DESTINATION` to select an installed simulator when the default is unavailable. Report the destination used.

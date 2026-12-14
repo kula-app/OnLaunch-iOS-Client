@@ -42,8 +42,12 @@ test *args:
     done
     just _xcode test-sdk "${xcode_args[@]}"
 
-# Build an example, e.g. just example Example-SwiftUI.
-example name *args:
+# Generate the example project from its XcodeGen specification.
+generate:
+    xcodegen generate --spec Examples/project.yml
+
+# Build an example, e.g. just build-example iOS-SwiftUI.
+build-example name *args: generate
     just _xcode "build-$1" -project Examples/Examples.xcodeproj -scheme "$1" -destination 'generic/platform=iOS Simulator' build "${@:2}"
 
 # Apply Swift and dprint formatting, including examples.
