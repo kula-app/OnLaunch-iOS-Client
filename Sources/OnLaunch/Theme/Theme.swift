@@ -32,9 +32,9 @@ public struct Theme {
     public var action: Action
 }
 
-public extension Theme {
+extension Theme {
     /// Default theme unless something different is configured
-    static let standard = Theme(
+    public static let standard = Theme(
         title: .init(
             font: Font.system(size: 34, weight: .bold),
             color: Color(UIColor.label)

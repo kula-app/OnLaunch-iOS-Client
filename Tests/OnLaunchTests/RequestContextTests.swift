@@ -1,5 +1,6 @@
-@testable import OnLaunch
 import XCTest
+
+@testable import OnLaunch
 
 final class RequestContextTests: XCTestCase {
     // MARK: - Bundle ID

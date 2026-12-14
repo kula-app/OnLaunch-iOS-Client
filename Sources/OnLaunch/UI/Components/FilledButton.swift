@@ -7,12 +7,15 @@ struct FilledButton: View {
     let action: () -> Void
 
     var body: some View {
-        Button(action: action, label: {
-            Text(title)
-                .font(theme.action.font)
-                .frame(maxWidth: .infinity)
-                .frame(minHeight: 50)
-        })
+        Button(
+            action: action,
+            label: {
+                Text(title)
+                    .font(theme.action.font)
+                    .frame(maxWidth: .infinity)
+                    .frame(minHeight: 50)
+            }
+        )
         .buttonStyle(.borderedProminent)
     }
 }

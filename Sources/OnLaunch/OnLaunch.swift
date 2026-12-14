@@ -171,9 +171,11 @@ public class OnLaunch: NSObject {
         os_log("Checking for messages...", log: .onlaunch, type: .info)
 
         // Create the authorized request
-        var request = URLRequest(url: baseURL
-            .appendingPathComponent("v0.2")
-            .appendingPathComponent("messages"))
+        var request = URLRequest(
+            url:
+                baseURL
+                .appendingPathComponent("v0.2")
+                .appendingPathComponent("messages"))
         request.setValue(options.publicKey, forHTTPHeaderField: "X-API-Key")
 
         // Set the request context for server-side rule evaluation
@@ -186,7 +188,8 @@ public class OnLaunch: NSObject {
             localeRegionCode: locale.regionCode,
             platformName: UIDevice.current.systemName,
             platformVersion: UIDevice.current.systemVersion,
-            releaseVersion: options.releaseVersion ?? Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String
+            releaseVersion: options.releaseVersion ?? Bundle.main.infoDictionary?["CFBundleShortVersionString"]
+                as? String
         )
         context.applyTo(request: &request)
 
@@ -203,7 +206,8 @@ public class OnLaunch: NSObject {
                     preconditionFailure("Expected HTTPURLResponse from URLSession, got: \(response)")
                 }
                 guard httpResponse.statusCode >= 200 && httpResponse.statusCode < 300 else {
-                    throw OnLaunchError.failedToFetchMessages(response: httpResponse, data: String(decoding: data, as: UTF8.self))
+                    throw OnLaunchError.failedToFetchMessages(
+                        response: httpResponse, data: String(decoding: data, as: UTF8.self))
                 }
                 let decoder = JSONDecoder()
                 let messages = try decoder.decode(ApiMessagesResponseDto.self, from: data)
@@ -212,7 +216,9 @@ public class OnLaunch: NSObject {
                     self.process(messageDtos: messages)
                 }
             } catch {
-                os_log("Failed to check for OnLaunch messages, reason: %@", log: .onlaunch, type: .error, error.localizedDescription)
+                os_log(
+                    "Failed to check for OnLaunch messages, reason: %@", log: .onlaunch, type: .error,
+                    error.localizedDescription)
                 os_log("Error: %@", log: .onlaunch, type: .error, (error as NSError).debugDescription)
             }
         }
@@ -265,33 +271,41 @@ public class OnLaunch: NSObject {
         }
 
         // Otherwise present the view controller as usual using UIKit modal presentation
-        let hostingController = UIHostingController(rootView: containerViewFor(message: message, completionHandler: {
-            completionHandler(message)
-        }))
+        let hostingController = UIHostingController(
+            rootView: containerViewFor(
+                message: message,
+                completionHandler: {
+                    completionHandler(message)
+                }))
         hostingController.isModalInPresentation = true
 
         // Find the view controller used to present the OnLaunch UI
         let presentingViewController: UIViewController
         if let scene = options.hostScene {
-            os_log("Configured to use host scene: %@",
-                   log: .onlaunch, type: .debug,
-                   scene.description)
+            os_log(
+                "Configured to use host scene: %@",
+                log: .onlaunch, type: .debug,
+                scene.description)
             guard let windowScene = scene as? UIWindowScene else {
                 assertionFailure("Hosting scene is not an UIWindowScene, can't use it to present the UI")
                 return
             }
             guard let keyViewController = windowScene.keyWindow?.rootViewController else {
-                assertionFailure("Hosting scene has no key window or root view controller set, can't use it to the present the UI")
+                assertionFailure(
+                    "Hosting scene has no key window or root view controller set, can't use it to the present the UI")
                 return
             }
             presentingViewController = keyViewController
         } else if let configuredHostViewController = options.hostViewController {
-            os_log("Configured to use host view controller: %@",
-                   log: .onlaunch, type: .debug,
-                   configuredHostViewController.description)
+            os_log(
+                "Configured to use host view controller: %@",
+                log: .onlaunch, type: .debug,
+                configuredHostViewController.description)
             presentingViewController = configuredHostViewController
         } else {
-            assertionFailure("Host scene or view controller is not configured, did you forget to set it in 'OnLaunch.configure { ... }'?")
+            assertionFailure(
+                "Host scene or view controller is not configured, did you forget to set it in 'OnLaunch.configure { ... }'?"
+            )
             return
         }
         presentingViewController.present(hostingController, animated: true)

@@ -26,7 +26,7 @@ struct ApiActionLinkDto: Decodable {
                 return "SHARE_SHEET"
             case .systemBrowser:
                 return "SYSTEM_BROWSER"
-            case let .unknown(value):
+            case .unknown(let value):
                 return value
             }
         }

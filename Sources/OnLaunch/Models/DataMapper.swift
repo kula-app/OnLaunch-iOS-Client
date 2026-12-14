@@ -24,7 +24,7 @@ class DataMapper {
             return mapOpenInAppStoreActionDto(dto)
         case .link:
             return mapLinkActionDto(dto)
-        case let .unknown(value):
+        case .unknown(let value):
             os_log("Unknown action type: %@", log: .onlaunch, type: .error, value)
             return nil
         }
@@ -61,17 +61,18 @@ class DataMapper {
             target = .shareSheet
         case .systemBrowser:
             target = .systemBrowser
-        case let .unknown(string):
+        case .unknown(let string):
             assertionFailure("Action link has invalid target: \(string)")
             target = nil
         case nil:
             target = nil
         }
         return Action(
-            kind: .link(.init(
-                url: url,
-                target: target
-            )),
+            kind: .link(
+                .init(
+                    url: url,
+                    target: target
+                )),
             title: dto.title
         )
     }

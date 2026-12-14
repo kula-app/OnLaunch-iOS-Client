@@ -23,7 +23,8 @@ public struct OnLaunchModifier: ViewModifier {
     @ViewBuilder
     public func body(content: Content) -> some View {
         // Listening for scene phase changes can be used to trigger OnLaunch checks
-        let listeningContent = content
+        let listeningContent =
+            content
             .onChange(of: scenePhase) { newPhase in
                 switch newPhase {
                 case .active:
@@ -57,9 +58,9 @@ public struct OnLaunchModifier: ViewModifier {
     }
 }
 
-public extension View {
+extension View {
     /// Configures OnLaunch with the given `configurationHandler` and conditionally presents the OnLaunch UI
-    func configureOnLaunch(_ configurationHandler: @escaping OnLaunch.ConfigurationHandler) -> some View {
+    public func configureOnLaunch(_ configurationHandler: @escaping OnLaunch.ConfigurationHandler) -> some View {
         modifier(OnLaunchModifier(configurationHandler: configurationHandler))
     }
 }
