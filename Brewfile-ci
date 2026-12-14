@@ -1,5 +1,0 @@
-brew "actionlint"
-brew "dprint"
-brew "jq"
-brew "just"
-brew "swiftlint" if OS.mac?

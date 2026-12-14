@@ -1,0 +1,168 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["*.*.*"]
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Run the same checks for draft and ready PRs. Only superseded PR runs are cancelled.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  analyze:
+    name: Analyze
+    uses: ./.github/workflows/analyze.yml
+
+  build:
+    name: Build
+    uses: ./.github/workflows/build.yml
+
+  test:
+    name: Test
+    uses: ./.github/workflows/test.yml
+
+  documentation:
+    name: Documentation
+    uses: ./.github/workflows/documentation.yml
+
+  renovate:
+    name: Validate Renovate
+    uses: ./.github/workflows/validate-renovate.yml
+
+  release:
+    name: Release
+    needs: [analyze, build, test, documentation, renovate]
+    uses: ./.github/workflows/publish-release.yml
+    permissions:
+      contents: write
+
+  deploy-github-pages:
+    name: Deploy to GitHub Pages
+    needs: [analyze, build, test, documentation, renovate, release]
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    # Different version tags deploy to the same site, so serialize the actual writes.
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Configure Pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
+
+      - name: Run CI diagnostics
+        if: failure()
+        uses: philprime/diagnostics-action@v0.0.3
+
+  analyze-required-check:
+    name: Analyze
+    needs: [analyze]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require successful analyze
+        if: needs.analyze.result != 'success'
+        run: exit 1
+
+      - name: Run CI diagnostics
+        if: failure()
+        uses: philprime/diagnostics-action@v0.0.3
+
+  build-required-check:
+    name: Build
+    needs: [build]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require successful build
+        if: needs.build.result != 'success'
+        run: exit 1
+
+      - name: Run CI diagnostics
+        if: failure()
+        uses: philprime/diagnostics-action@v0.0.3
+
+  test-required-check:
+    name: Test
+    needs: [test]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require successful test
+        if: needs.test.result != 'success'
+        run: exit 1
+
+      - name: Run CI diagnostics
+        if: failure()
+        uses: philprime/diagnostics-action@v0.0.3
+
+  renovate-required-check:
+    name: Validate Renovate
+    needs: [renovate]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require successful renovate
+        if: needs.renovate.result != 'success'
+        run: exit 1
+
+      - name: Run CI diagnostics
+        if: failure()
+        uses: philprime/diagnostics-action@v0.0.3
+
+  documentation-required-check:
+    name: Documentation - Required Check
+    needs: [documentation, deploy-github-pages]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require documentation and expected deployment
+        if: >-
+          needs.documentation.result != 'success' ||
+          (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/') &&
+           needs.deploy-github-pages.result != 'success') ||
+          (!(github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')) &&
+           needs.deploy-github-pages.result != 'skipped')
+        run: exit 1
+
+      - name: Run CI diagnostics
+        if: failure()
+        uses: philprime/diagnostics-action@v0.0.3
+
+  release-required-check:
+    name: Release - Required Check
+    needs: [release]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require successful release validation or publication
+        if: needs.release.result != 'success'
+        run: exit 1
+
+      - name: Run CI diagnostics
+        if: failure()
+        uses: philprime/diagnostics-action@v0.0.3

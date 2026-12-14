@@ -1,37 +1,26 @@
 name: Analyze
 
 on:
-  push:
-    branches: [main]
-  pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_call:
   workflow_dispatch:
 
 permissions:
   contents: read
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   analyze:
     name: Analyze
-    # The SwiftLint release binary requires libxml2.so.2, available on Ubuntu 24.04.
+    # SwiftLint links libxml2.so.2, available on Ubuntu 24.04.
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
 
-      - name: Install analysis tools
-        run: |
-          eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
-          brew bundle --file Brewfile-ci
-          echo "/home/linuxbrew/.linuxbrew/bin" >> "$GITHUB_PATH"
-
-      - name: Set up SwiftLint
-        uses: ./.github/actions/setup-swiftlint-linux
+      - name: Set up analysis tools
+        uses: ./.github/actions/setup-tools
+        with:
+          tools: analyze
 
       - name: Analyze
         run: just analyze-static

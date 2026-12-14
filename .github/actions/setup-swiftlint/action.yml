@@ -1,0 +1,81 @@
+name: Set up SwiftLint
+description: >-
+  Installs the SwiftLint release in .swiftlint-version and verifies SourceKit-dependent
+  rules execute. The Linux binary requires libxml2.so.2 from Ubuntu 24.04.
+runs:
+  using: composite
+  steps:
+    - name: Install SwiftLint
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        set -euo pipefail
+
+        version="$(tr -d '[:space:]' < .swiftlint-version)"
+        case "$RUNNER_OS" in
+          Linux)
+            case "$RUNNER_ARCH" in
+              X64) arch=amd64 ;;
+              ARM64) arch=arm64 ;;
+              *) echo "::error::Unsupported runner architecture: $RUNNER_ARCH"; exit 1 ;;
+            esac
+            archive="swiftlint_linux_${arch}.zip"
+
+            # SwiftLint needs SourceKit from the runner's Swift toolchain.
+            sourcekit_dir=""
+            if swift_path="$(command -v swift)"; then
+              toolchain_lib="$(dirname "$(dirname "$(readlink -f "$swift_path")")")/lib"
+              for dir in "$toolchain_lib" /usr/lib; do
+                if [[ -f "$dir/libsourcekitdInProc.so" ]]; then
+                  sourcekit_dir="$dir"
+                  break
+                fi
+              done
+            fi
+            if [[ -z "$sourcekit_dir" ]]; then
+              echo "::error::Could not find libsourcekitdInProc.so from a Swift toolchain."
+              exit 1
+            fi
+            export LINUX_SOURCEKIT_LIB_PATH="$sourcekit_dir"
+            echo "LINUX_SOURCEKIT_LIB_PATH=$sourcekit_dir" >> "$GITHUB_ENV"
+            ;;
+          macOS)
+            archive=portable_swiftlint.zip
+            ;;
+          *)
+            echo "::error::Unsupported runner OS: $RUNNER_OS"
+            exit 1
+            ;;
+        esac
+
+        install_dir="$(mktemp -d "$RUNNER_TEMP/swiftlint.XXXXXX")"
+        gh release download "$version" --repo realm/SwiftLint --pattern "$archive" --dir "$install_dir"
+        unzip -q "$install_dir/$archive" -d "$install_dir"
+        installed_version="$("$install_dir/swiftlint" version)"
+        if [[ "$installed_version" != "$version" ]]; then
+          echo "::error::Expected SwiftLint $version, found $installed_version."
+          exit 1
+        fi
+        echo "$install_dir" >> "$GITHUB_PATH"
+        echo "Installed SwiftLint $installed_version"
+
+    # SwiftLint otherwise only warns and skips SourceKit rules when loading fails.
+    - name: Check SwiftLint SourceKit rules
+      shell: bash
+      run: |
+        set -euo pipefail
+
+        self_test="$(mktemp -d)"
+        trap 'rm -rf "$self_test"' EXIT
+        printf 'custom_rules:\n  sourcekit_probe:\n    regex: "sourceKitProbe"\n    match_kinds: [identifier]\nonly_rules: [custom_rules]\n' > "$self_test/.swiftlint.yml"
+        printf 'let sourceKitProbe = 1\n' > "$self_test/Probe.swift"
+        cd "$self_test"
+        output="$(swiftlint lint --quiet --no-cache 2>&1)"
+        if grep -q "sourcekit_probe" <<< "$output"; then
+          echo "SwiftLint runs SourceKit rules."
+        else
+          printf '%s\n' "$output"
+          echo "::error::SwiftLint did not execute its SourceKit-dependent rule."
+          exit 1
+        fi
