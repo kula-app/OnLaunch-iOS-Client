@@ -3,6 +3,7 @@ import OSLog
 import SwiftUI
 import UIKit
 
+@MainActor
 public class OnLaunch: NSObject {
     // MARK: - Types
 

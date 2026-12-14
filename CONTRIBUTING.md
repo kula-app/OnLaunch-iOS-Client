@@ -8,7 +8,7 @@ To get an overview of the project, please read the [README](https://github.com/k
 
 ## Set up your environment
 
-Use macOS with Xcode selected through `xcode-select`, including an installed iOS Simulator runtime. Formatting requires Swift 6 or later. This does not change the SDK's Swift tools version or deployment target.
+Use macOS with a Swift 6-capable Xcode selected through `xcode-select`, including an installed iOS Simulator runtime.
 
 Install Just, then install the development tools and resolve SwiftPM dependencies:
 
