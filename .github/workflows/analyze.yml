@@ -30,28 +30,8 @@ jobs:
           brew bundle --file Brewfile-ci
           echo "/home/linuxbrew/.linuxbrew/bin" >> "$GITHUB_PATH"
 
-      - name: Install SwiftLint
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          case "$RUNNER_ARCH" in
-            X64) arch=amd64 ;;
-            ARM64) arch=arm64 ;;
-            *) echo "Unsupported architecture: $RUNNER_ARCH" >&2; exit 1 ;;
-          esac
-          install_dir="$RUNNER_TEMP/swiftlint"
-          mkdir -p "$install_dir"
-          gh release download --repo realm/SwiftLint --pattern "swiftlint_linux_${arch}.zip" --dir "$install_dir"
-          unzip -q "$install_dir/swiftlint_linux_${arch}.zip" swiftlint -d "$install_dir"
-          echo "$install_dir" >> "$GITHUB_PATH"
-
-          runtime_library_path="$(swiftc -print-target-info | jq -er '.paths.runtimeLibraryPaths[] | select(endswith("/swift/linux"))')"
-          sourcekit_dir="$(dirname "$(dirname "$runtime_library_path")")"
-          test -f "$sourcekit_dir/libsourcekitdInProc.so"
-          echo "LINUX_SOURCEKIT_LIB_PATH=$sourcekit_dir" >> "$GITHUB_ENV"
-          swift --version
-          "$install_dir/swiftlint" version
+      - name: Set up SwiftLint
+        uses: ./.github/actions/setup-swiftlint-linux
 
       - name: Analyze
         run: just analyze-static
