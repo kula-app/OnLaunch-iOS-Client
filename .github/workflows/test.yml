@@ -44,7 +44,7 @@ jobs:
 
       - name: Wait for iOS Simulator
         id: simulator
-        uses: kula-app/wait-for-services-action/ios-simulator@v1.3.0
+        uses: kula-app/wait-for-services-action/ios-simulator@6a5f1c7cacaddc8f9c83de8693811f908d71902d # v1.3.0
         with:
           os-version: ${{ matrix.platform.os-version }}
           device: ${{ matrix.platform.device }}
@@ -64,7 +64,7 @@ jobs:
 
       - name: Run CI diagnostics
         if: failure()
-        uses: philprime/diagnostics-action@v0.0.3
+        uses: philprime/diagnostics-action@af83b384f4aa898a9000ef8d580f11744208bd86 # v0.0.3
 
   sanitize:
     name: AddressSanitizer - iOS 26
@@ -91,7 +91,7 @@ jobs:
 
       - name: Run CI diagnostics
         if: failure()
-        uses: philprime/diagnostics-action@v0.0.3
+        uses: philprime/diagnostics-action@af83b384f4aa898a9000ef8d580f11744208bd86 # v0.0.3
 
   test-required-check:
     name: Test
@@ -105,4 +105,4 @@ jobs:
 
       - name: Run CI diagnostics
         if: failure()
-        uses: philprime/diagnostics-action@v0.0.3
+        uses: philprime/diagnostics-action@af83b384f4aa898a9000ef8d580f11744208bd86 # v0.0.3
