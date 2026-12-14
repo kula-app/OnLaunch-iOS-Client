@@ -33,8 +33,12 @@ docs hosting-base-path="" *args:
 test *args:
     just _xcode -workspace . -scheme OnLaunch-iOS-Client -destination "${DESTINATION:-platform=iOS Simulator,name=iPhone 17 Pro}" -enableCodeCoverage YES ENABLE_TESTABILITY=YES build test "$@"
 
-# Build an example, e.g. just example Example-SwiftUI.
-example name *args:
+# Generate the example project from its XcodeGen specification.
+generate:
+    xcodegen generate --spec Examples/project.yml
+
+# Build an example, e.g. just example iOS-SwiftUI.
+example name *args: generate
     just _xcode -project Examples/Examples.xcodeproj -scheme "$1" -destination 'generic/platform=iOS Simulator' build "${@:2}"
 
 # Apply Swift and dprint formatting, including examples.
