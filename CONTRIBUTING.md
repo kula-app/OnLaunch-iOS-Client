@@ -8,7 +8,11 @@ To get an overview of the project, please read the [README](https://github.com/k
 
 ## Set up your environment
 
-Use macOS with a Swift 6-capable Xcode selected through `xcode-select`, including an installed iOS Simulator runtime.
+Use macOS with a Swift 6-capable Xcode selected through `xcode-select` or the per-command `DEVELOPER_DIR` environment variable, including an installed iOS Simulator runtime.
+
+Run `just verify-toolchain` to inspect the selected Xcode, Swift compiler, simulator SDK, and available devices. Pass exact expected versions to validate the toolchain, for example `just verify-toolchain 26.2 26.2`.
+
+CI selects exact Xcode installations through `DEVELOPER_DIR` and validates the compiler and simulator SDK before verification. The [test matrix](.github/workflows/test.yml) and [Release build workflow](.github/workflows/build.yml) define the supported CI combinations. Check the [GitHub runner inventories](https://github.com/actions/runner-images/tree/main/images/macos) when updating those selections. Simulator runtimes are selected independently of the SDK and must support the configured test destination.
 
 Install Just, then install the development tools and resolve SwiftPM dependencies:
 

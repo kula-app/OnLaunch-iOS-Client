@@ -16,18 +16,26 @@ jobs:
     name: Debug tests - ${{ matrix.platform.os }}
     runs-on: ${{ matrix.platform.runs-on }}
     timeout-minutes: 30
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_${{ matrix.platform.xcode }}.app/Contents/Developer
     strategy:
       fail-fast: false
       matrix:
         platform:
           - os: "iOS 26"
             runs-on: macos-26
+            xcode: "26.2"
+            simulator-sdk: "26.2"
             destination: "OS=26.2,name=iPhone 17 Pro"
           - os: "iOS 18"
             runs-on: macos-15
+            xcode: "16.4"
+            simulator-sdk: "18.5"
             destination: "OS=18.6,name=iPhone 16 Pro"
           - os: "iOS 27"
             runs-on: xcode-27
+            xcode: "27.0"
+            simulator-sdk: "27.0"
             destination: "OS=27.0,name=iPhone 18 Pro"
     steps:
       - name: Checkout repository
@@ -35,6 +43,12 @@ jobs:
 
       - name: Install build tools
         run: brew install just xcbeautify
+
+      - name: Verify selected toolchain
+        env:
+          XCODE_VERSION: ${{ matrix.platform.xcode }}
+          SIMULATOR_SDK_VERSION: ${{ matrix.platform.simulator-sdk }}
+        run: just verify-toolchain "$XCODE_VERSION" "$SIMULATOR_SDK_VERSION"
 
       - name: Run SDK tests
         env:

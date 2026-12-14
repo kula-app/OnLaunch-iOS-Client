@@ -9,6 +9,25 @@ setup:
     brew bundle
     swift package resolve
 
+# Print the selected toolchain and optionally require exact Xcode and simulator SDK versions.
+verify-toolchain xcode-version="" simulator-sdk-version="":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    version="$(xcodebuild -version)"
+    printf '%s\n' "$version"
+    if [[ -n "$1" && "${version%%$'\n'*}" != "Xcode $1" ]]; then
+        echo "error: expected Xcode $1" >&2
+        exit 1
+    fi
+    sdk_version="$(xcrun --sdk iphonesimulator --show-sdk-version)"
+    printf 'iOS Simulator SDK: %s\n' "$sdk_version"
+    if [[ -n "$2" && "$sdk_version" != "$2" ]]; then
+        echo "error: expected iOS Simulator SDK $2" >&2
+        exit 1
+    fi
+    xcrun swift --version
+    xcrun simctl list devices available
+
 # Build the SDK for the iOS Simulator with warnings as errors. Pass -configuration Release to verify optimized builds.
 build *args:
     just _xcode -workspace . -scheme OnLaunch-iOS-Client -destination 'generic/platform=iOS Simulator' build "$@"

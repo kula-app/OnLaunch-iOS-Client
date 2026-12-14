@@ -20,12 +20,17 @@ jobs:
     name: Analyze
     runs-on: macos-26
     timeout-minutes: 10
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.2.app/Contents/Developer
     steps:
       - name: Checkout
         uses: actions/checkout@v6
 
       - name: Install analysis tools
         run: brew bundle --file Brewfile-ci
+
+      - name: Verify selected toolchain
+        run: just verify-toolchain 26.2 26.2
 
       - name: Analyze
         run: just analyze
