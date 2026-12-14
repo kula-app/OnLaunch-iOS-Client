@@ -26,9 +26,9 @@ jobs:
           - os: "iOS 18"
             runs-on: macos-15
             destination: "OS=18.6,name=iPhone 16 Pro"
-          - os: "iOS 17"
-            runs-on: macos-14
-            destination: "OS=17.5,name=iPhone 15 Pro"
+          - os: "iOS 27"
+            runs-on: xcode-27
+            destination: "OS=27.0,name=iPhone 18 Pro"
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
@@ -104,3 +104,15 @@ jobs:
           name: codecov-umbrella
           flags: unittests
           fail_ci_if_error: true
+
+  build-test-required-check:
+    name: Build & Test - Required Check
+    needs: [build-test-iOS]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check for failures
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: |
+          echo "One of the Build & Test jobs has failed or was cancelled."
+          exit 1

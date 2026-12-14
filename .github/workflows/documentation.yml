@@ -55,3 +55,15 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           branch: gh-pages
           force: true
+
+  documentation-required-check:
+    name: Documentation - Required Check
+    needs: [deploy_docs]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check for failures
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: |
+          echo "One of the Documentation jobs has failed or was cancelled."
+          exit 1
