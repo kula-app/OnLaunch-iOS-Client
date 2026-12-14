@@ -45,10 +45,11 @@ DESTINATION='platform=iOS Simulator,name=iPhone 16 Pro' just test
 
 Build, test, and example recipes treat Swift and C-family compiler warnings as errors and forward additional arguments to Xcode. Build output and test results are written to `DerivedData`, matching CI.
 
-CI tests the SDK and builds both examples in Debug and Release on each configured simulator platform. Verify Release locally when changing compiler settings or configuration-sensitive behavior:
+CI runs SDK tests in Debug across the configured simulator platforms through `test.yml`. A separate `build.yml` lane builds the SDK and both examples in Release without enabling testability. The existing required check requires both workflows to succeed.
+
+Test recipes explicitly enable testability for `@testable` imports. Verify production compilation locally when changing compiler settings or configuration-sensitive behavior:
 
 ```bash
-just test -configuration Release
 just build -configuration Release
 just example Example-SwiftUI -configuration Release
 just example Example-UIKit -configuration Release
