@@ -30,16 +30,16 @@ jobs:
         run: just build -configuration Release
 
       - name: Build example for UIKit
-        run: just example iOS-UIKit -configuration Release
+        run: just build-example iOS-UIKit -configuration Release
 
       - name: Build example for SwiftUI
-        run: just example iOS-SwiftUI -configuration Release
+        run: just build-example iOS-SwiftUI -configuration Release
 
       - name: Install compiler analysis tools
         run: brew install swiftlint
 
       - name: Analyze SDK imports and declarations
-        run: just analyze-compiler
+        run: just analyze
 
       - name: Run CI diagnostics
         if: failure()

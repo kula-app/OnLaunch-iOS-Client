@@ -15,20 +15,22 @@
 ## Verification
 
 - Run the narrowest relevant check first. Forward Xcode test filters through `just test`, for example `just test -only-testing:OnLaunchTests/SomeTestClass` with an existing test class.
-- After Swift edits, run `just format` before the final `just analyze`.
+- After Swift edits, run `just format` before the final `just lint`.
 - Before handing back SDK or build changes, run:
 
   ```bash
-  just test
+  just format
+  just lint
   just analyze
-  just build
-  just example Example-SwiftUI
-  just example Example-UIKit
+  just test
+  just build -configuration Release
+  just build-example iOS-SwiftUI -configuration Release
+  just build-example iOS-UIKit -configuration Release
   ```
 
 - Use `DESTINATION` to select an installed simulator when the default is unavailable. Report the destination used.
 - Verify Release configuration with `-configuration Release` when changing compiler settings or configuration-sensitive behavior.
 - Run `just docs` after public API documentation or DocC build changes.
 - Run `just test --sanitize` for memory ownership or unsafe-code changes.
-- For documentation-only or workflow-only changes, run `just analyze-static` and any directly affected command that can run locally.
+- For documentation-only or workflow-only changes, run `just lint` and any directly affected command that can run locally.
 - Report the checks run and distinguish failures from checks blocked by missing tools, runtimes, or credentials. Do not claim CI results from local checks.

@@ -11,7 +11,7 @@ setup:
 
 # Build the SDK for the iOS Simulator with warnings as errors. Pass -configuration Release to verify optimized builds.
 build *args:
-    just _xcode -workspace . -scheme OnLaunch-iOS-Client -destination 'generic/platform=iOS Simulator' build "$@"
+    just _xcode build-sdk -workspace . -scheme OnLaunch-iOS-Client -destination 'generic/platform=iOS Simulator' build "$@"
 
 # Generate a static DocC site. Pass the Pages base path when publishing.
 docs hosting-base-path="" *args:
@@ -40,35 +40,24 @@ test *args:
             *) xcode_args+=("$arg") ;;
         esac
     done
-    just _xcode "${xcode_args[@]}"
+    just _xcode test-sdk "${xcode_args[@]}"
 
 # Generate the example project from its XcodeGen specification.
 generate:
     xcodegen generate --spec Examples/project.yml
 
-# Build an example, e.g. just example iOS-SwiftUI.
-example name *args: generate
-    just _xcode -project Examples/Examples.xcodeproj -scheme "$1" -destination 'generic/platform=iOS Simulator' build "${@:2}"
+# Build an example, e.g. just build-example iOS-SwiftUI.
+build-example name *args: generate
+    just _xcode "build-$1" -project Examples/Examples.xcodeproj -scheme "$1" -destination 'generic/platform=iOS Simulator' build "${@:2}"
 
 # Apply Swift and dprint formatting, including examples.
 format:
     #!/usr/bin/env bash
     set -euo pipefail
-    paths=(Sources Tests Package.swift)
-    if [[ -d Examples ]]; then paths+=(Examples); fi
-    swift format format --configuration .swift-format.json --in-place --recursive --parallel "${paths[@]}"
+    swift format format --configuration .swift-format.json --in-place --recursive --parallel Sources Tests Package.swift Examples
     dprint fmt
 
-# Check formatting without modifying files.
-format-check:
-    #!/usr/bin/env bash
-    set -euo pipefail
-    paths=(Sources Tests Package.swift)
-    if [[ -d Examples ]]; then paths+=(Examples); fi
-    swift format lint --configuration .swift-format.json --recursive --parallel --strict "${paths[@]}"
-    dprint check
-
-# Check Swift code and GitHub Actions workflows.
+# Check lint rules, formatting, and GitHub Actions workflows without building the SDK (Linux or macOS).
 lint:
     #!/usr/bin/env bash
     set -euo pipefail
@@ -78,15 +67,11 @@ lint:
     fi
     swiftlint lint --strict --config .swiftlint.yml
     actionlint
-
-# Run all static quality checks without building the SDK (Linux or macOS).
-analyze-static: lint format-check
-
-# Run the complete quality gate, including compiler-backed SDK analysis (macOS).
-analyze: analyze-static analyze-compiler
+    swift format lint --configuration .swift-format.json --recursive --parallel --strict Sources Tests Package.swift Examples
+    dprint check
 
 # Check unused declarations and imports using a fresh SDK compiler log (macOS).
-analyze-compiler:
+analyze:
     #!/usr/bin/env bash
     set -euo pipefail
     build_dir="$(mktemp -d)"
@@ -96,9 +81,10 @@ analyze-compiler:
 
 # Use the same build output and log formatting locally and in CI.
 [private]
-_xcode +args:
+_xcode log-name +args:
     #!/usr/bin/env bash
     set -euo pipefail
-    log_path="${XCODEBUILD_LOG_PATH:-${DERIVED_DATA_PATH:-DerivedData}/xcodebuild.log}"
+    log_path="${XCODEBUILD_LOG_PATH:-${DERIVED_DATA_PATH:-DerivedData}/$1.log}"
+    shift
     mkdir -p "$(dirname "$log_path")"
     env NSUnbufferedIO=YES xcodebuild -sdk iphonesimulator -derivedDataPath "${DERIVED_DATA_PATH:-DerivedData}" CODE_SIGNING_ALLOWED=NO SWIFT_TREAT_WARNINGS_AS_ERRORS=YES GCC_TREAT_WARNINGS_AS_ERRORS=YES "$@" 2>&1 | tee "$log_path" | xcbeautify --preserve-unbeautified

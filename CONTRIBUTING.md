@@ -27,17 +27,16 @@ pre-commit install
 
 Run commands from the repository root. `just` lists the available recipes.
 
-| Command                    | Purpose                                                             |
-| -------------------------- | ------------------------------------------------------------------- |
-| `just build`               | Build the SDK for the iOS Simulator.                                |
-| `just docs`                | Generate the static DocC site.                                      |
-| `just test`                | Build and test the SDK with code coverage.                          |
-| `just example iOS-SwiftUI` | Build the SwiftUI example.                                          |
-| `just example iOS-UIKit`   | Build the UIKit example.                                            |
-| `just format`              | Apply Swift and dprint formatting.                                  |
-| `just analyze`             | Run static checks and compiler-backed SDK analysis on macOS.        |
-| `just analyze-static`      | Run SwiftLint, actionlint, and formatting checks on Linux or macOS. |
-| `just analyze-compiler`    | Build the SDK and check unused imports and declarations on macOS.   |
+| Command                          | Purpose                                                             |
+| -------------------------------- | ------------------------------------------------------------------- |
+| `just build`                     | Build the SDK for the iOS Simulator.                                |
+| `just docs`                      | Generate the static DocC site.                                      |
+| `just test`                      | Build and test the SDK with code coverage.                          |
+| `just build-example iOS-SwiftUI` | Build the SwiftUI example.                                          |
+| `just build-example iOS-UIKit`   | Build the UIKit example.                                            |
+| `just format`                    | Apply Swift and dprint formatting.                                  |
+| `just lint`                      | Run SwiftLint, actionlint, and formatting checks on Linux or macOS. |
+| `just analyze`                   | Build the SDK and check unused imports and declarations on macOS.   |
 
 Tests default to the iPhone 17 Pro simulator. Select another installed simulator using `DESTINATION`:
 
@@ -55,8 +54,8 @@ Test recipes explicitly enable testability for `@testable` imports. Verify produ
 
 ```bash
 just build -configuration Release
-just example iOS-SwiftUI -configuration Release
-just example iOS-UIKit -configuration Release
+just build-example iOS-SwiftUI -configuration Release
+just build-example iOS-UIKit -configuration Release
 ```
 
 ## Documentation
@@ -72,14 +71,16 @@ The documentation workflow validates pull requests and publishes version tags ma
 Run focused tests first, then the full checks:
 
 ```bash
-just test
+just format
+just lint
 just analyze
-just build
-just example iOS-SwiftUI
-just example iOS-UIKit
+just test
+just build -configuration Release
+just build-example iOS-SwiftUI -configuration Release
+just build-example iOS-UIKit -configuration Release
 ```
 
-For Swift changes, run `just format` before the final `just analyze`. SwiftLint treats warnings as errors even when invoked directly. Compiler-backed analysis uses a fresh SDK build and retains its raw log at `.build/compiler-analysis.log`. Other builds retain their latest raw log at `DerivedData/xcodebuild.log`.
+For Swift changes, run `just format` before the final `just lint`. SwiftLint treats warnings as errors even when invoked directly. Compiler-backed analysis uses a fresh SDK build and retains its raw log at `.build/compiler-analysis.log`. SDK builds and tests retain their latest raw logs at `DerivedData/build-sdk.log` and `DerivedData/test-sdk.log`. Example builds use `DerivedData/build-<scheme>.log`.
 
 Run `just test --sanitize` for changes affecting memory ownership or unsafe code. It enables AddressSanitizer and accepts the same destination overrides and test filters as `just test`. The test workflow requires this sanitizer lane alongside the Debug test matrix.
 
