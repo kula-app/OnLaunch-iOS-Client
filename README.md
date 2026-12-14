@@ -6,9 +6,6 @@
   <a href="https://github.com/kula-app/OnLaunch-iOS-Client/releases">
     <img src="https://img.shields.io/github/release/kula-app/onlaunch-ios-client.svg"/>
   </a>
-  <a href="https://codecov.io/gh/kula-app/OnLaunch-iOS-Client" >
-    <img src="https://codecov.io/gh/kula-app/OnLaunch-iOS-Client/branch/main/graph/badge.svg?token=SW7EXARH5G"/>
-  </a>
   <a href="https://swiftpackageindex.com/kula-app/OnLaunch-iOS-Client">
     <img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2Fkula-app%2FOnLaunch-iOS-Client%2Fbadge%3Ftype%3Dswift-versions" alt="Swift Versions" />
   </a>
