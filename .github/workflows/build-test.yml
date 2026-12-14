@@ -20,19 +20,20 @@ jobs:
     name: Build & Test - ${{ matrix.os }}
     runs-on: ${{ matrix.runs-on }}
     timeout-minutes: 30
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_${{ matrix.xcode }}.app/Contents/Developer
     strategy:
       fail-fast: false
       matrix:
         include:
-          - os: "iOS 26"
+          - os: "iOS 26.2"
             runs-on: macos-26
-            destination: "OS=26.2,name=iPhone 17 Pro"
-          - os: "iOS 18"
-            runs-on: macos-15
-            destination: "OS=18.6,name=iPhone 16 Pro"
-          - os: "iOS 17"
-            runs-on: macos-14
-            destination: "OS=17.5,name=iPhone 15 Pro"
+            xcode: "26.2"
+            destination: "platform=iOS Simulator,OS=26.2,name=iPhone 17 Pro"
+          - os: "iOS 26.5"
+            runs-on: macos-26
+            xcode: "26.5"
+            destination: "platform=iOS Simulator,OS=26.5,name=iPhone 17 Pro"
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
