@@ -1,6 +1,9 @@
 name: Test
 
 on:
+  push:
+    branches: [main]
+  pull_request:
   workflow_call:
   workflow_dispatch:
 
@@ -47,3 +50,13 @@ jobs:
         with:
           name: Result Debug ${{ matrix.platform.os }}.xcresult
           path: DerivedData/Logs/Test/*.xcresult
+
+  test-required-check:
+    name: Test
+    needs: [test]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require successful tests
+        if: needs.test.result != 'success'
+        run: exit 1
