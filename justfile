@@ -29,9 +29,18 @@ docs hosting-base-path="" *args:
     # DocC keeps module pages under /documentation; the site root is only an entry point.
     printf '%s\n' '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=./documentation/onlaunch/"><title>OnLaunch Documentation</title></head><body><a href="./documentation/onlaunch/">OnLaunch Documentation</a></body></html>' > .build/documentation/index.html
 
-# Run SDK tests. Override DESTINATION to select an installed simulator.
+# Run SDK tests. Pass --sanitize for AddressSanitizer or override DESTINATION to select a simulator.
 test *args:
-    just _xcode test-sdk -workspace . -scheme OnLaunch-iOS-Client -destination "${DESTINATION:-platform=iOS Simulator,name=iPhone 17 Pro}" -enableCodeCoverage YES ENABLE_TESTABILITY=YES build test "$@"
+    #!/usr/bin/env bash
+    set -euo pipefail
+    xcode_args=(-workspace . -scheme OnLaunch-iOS-Client -destination "${DESTINATION:-platform=iOS Simulator,name=iPhone 17 Pro}" -enableCodeCoverage YES ENABLE_TESTABILITY=YES build test)
+    for arg in "$@"; do
+        case "$arg" in
+            --sanitize) xcode_args+=(-enableAddressSanitizer YES) ;;
+            *) xcode_args+=("$arg") ;;
+        esac
+    done
+    just _xcode test-sdk "${xcode_args[@]}"
 
 # Build an example, e.g. just example Example-SwiftUI.
 example name *args:
