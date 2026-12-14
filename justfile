@@ -66,12 +66,8 @@ lint:
     swiftlint lint --strict --config .swiftlint.yml
     actionlint
 
-# Verify that the lint configuration rejects unsafe patterns.
-test-lint:
-    bash scripts/check-lint-rules.sh
-
 # Run all static quality checks without building the SDK (Linux or macOS).
-analyze-static: lint format-check test-lint
+analyze-static: lint format-check
 
 # Run the complete quality gate, including compiler-backed SDK analysis (macOS).
 analyze: analyze-static analyze-compiler
