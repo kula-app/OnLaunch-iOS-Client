@@ -43,7 +43,7 @@ jobs:
 
       - name: Wait for iOS Simulator
         id: simulator
-        uses: kula-app/wait-for-services-action/ios-simulator@6a5f1c7cacaddc8f9c83de8693811f908d71902d # v1.3.0
+        uses: kula-app/wait-for-services-action/ios-simulator@4e602f5aa98e7b625da14587821fa625a10e98de # v1.3.1
         with:
           os-version: ${{ matrix.os-version }}
           device: ${{ matrix.device }}
