@@ -1,7 +1,4 @@
-tap "danger/tap"
-
 brew "actionlint"
-brew "danger-swift"
 brew "dprint"
 brew "git-cliff"
 brew "just"
