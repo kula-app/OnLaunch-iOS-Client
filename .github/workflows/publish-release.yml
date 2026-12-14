@@ -117,6 +117,10 @@ jobs:
           draft: false
           prerelease: ${{ steps.metadata.outputs.is_prerelease == 'true' }}
 
+      - name: Run CI diagnostics
+        if: failure()
+        uses: philprime/diagnostics-action@v0.0.3
+
   release-required-check:
     name: Release - Required Check
     needs: [release]
@@ -126,3 +130,7 @@ jobs:
       - name: Check for failures
         if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
         run: exit 1
+
+      - name: Run CI diagnostics
+        if: failure()
+        uses: philprime/diagnostics-action@v0.0.3
