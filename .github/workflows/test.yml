@@ -16,19 +16,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: Debug tests - iOS 26
+          - name: Test - iOS 26
             runs-on: macos-26
             xcode-version: "26"
             os-version: "26"
             device: iPhone 17 Pro
             sanitize: false
-          - name: Debug tests - iOS 18
+          - name: Test - iOS 18
             runs-on: macos-15
             xcode-version: "16.4"
             os-version: "18"
             device: iPhone 16 Pro
             sanitize: false
-          - name: Debug tests - iOS 27
+          - name: Test - iOS 27
             runs-on: xcode-27
             xcode-version: "27"
             os-version: "27"
