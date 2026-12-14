@@ -5,9 +5,8 @@
   "yaml": {},
   "excludes": [
     "**/.build",
+    "**/*.docc/**/*.md",
     "**/DerivedData",
-    "**/vendor",
-    "**/docs",
     "Brewfile.lock.json"
   ],
   "plugins": [

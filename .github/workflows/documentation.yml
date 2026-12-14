@@ -2,64 +2,66 @@ name: Documentation
 
 on:
   pull_request:
-    branches:
-      - main
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
-    branches:
-      - "*.*.*"
+    tags: ["*.*.*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: documentation-pages-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
-  deploy_docs:
-    name: Generate Documentation
+  build:
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    name: Build documentation
     runs-on: macos-latest
+    timeout-minutes: 15
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v6
 
-      - name: Setup Ruby
-        uses: ruby/setup-ruby@v1
+      - name: Install documentation tools
+        run: brew bundle --file Brewfile-ci
+
+      - name: Generate documentation
+        env:
+          HOSTING_BASE_PATH: ${{ github.event.repository.name }}
+        run: just docs "$HOSTING_BASE_PATH"
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v5
         with:
-          bundler-cache: true # runs 'bundle install' and caches installed gems automatically
+          path: .build/documentation
 
-      - name: Generate Documentation
-        run: |
-          ESCAPED_REF_NAME=$(echo "${{ github.ref }}" | sed 's/[\/&]/\\&/g')
-          sed  -i.bak "s/title:\(.*\)/title:\1 ($ESCAPED_REF_NAME)/g" .jazzy.yaml
+  deploy-github-pages:
+    name: Deploy to GitHub Pages
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Configure Pages
+        uses: actions/configure-pages@v6
 
-          SDK_PATH=$(xcrun --sdk iphonesimulator --show-sdk-path)
-          SDK_VERSION=$(xcrun --sdk iphonesimulator --show-sdk-version)
-          bundle exec jazzy \
-            -c .jazzy.yaml \
-            --build-tool-arguments "--sdk,${SDK_PATH},-Xswiftc,-sdk,-Xswiftc,$SDK_PATH,-Xswiftc,-target,-Xswiftc,arm64-apple-ios${SDK_VERSION}-simulator"
-
-      - name: Fix Invalid URLs
-        run: |
-          cd docs
-          touch .nojekyll
-
-      - name: Commit files
-        if: github.event_name == 'push'
-        run: |
-          cd docs
-          git init
-          git config --local user.email "action@github.com"
-          git config --local user.name "GitHub Action"
-          git add .
-          git commit -m "Deploying Updated Jazzy Docs"
-
-      - name: Push changes
-        uses: ad-m/github-push-action@master
-        if: github.event_name == 'push'
-        with:
-          directory: docs
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          branch: gh-pages
-          force: true
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
 
   documentation-required-check:
     name: Documentation - Required Check
-    needs: [deploy_docs]
-    if: always()
+    needs: [build, deploy-github-pages]
+    if: always() && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
     runs-on: ubuntu-latest
     steps:
       - name: Check for failures
