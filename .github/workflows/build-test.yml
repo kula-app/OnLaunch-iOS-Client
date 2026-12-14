@@ -104,3 +104,15 @@ jobs:
           name: codecov-umbrella
           flags: unittests
           fail_ci_if_error: true
+
+  build-test-required-check:
+    name: Build & Test - Required Check
+    needs: [build-test-iOS]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check for failures
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: |
+          echo "One of the Build & Test jobs has failed or was cancelled."
+          exit 1
