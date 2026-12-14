@@ -38,11 +38,11 @@ repos:
 
       - id: just-analyze
         name: Static Analysis
-        description: Run SwiftLint and verify swift-format and dprint output
+        description: Run static lint and formatting checks without building the SDK
         entry: just
         language: system
         args:
-          - analyze
+          - analyze-static
         pass_filenames: false
         always_run: true
         stages: [pre-commit]

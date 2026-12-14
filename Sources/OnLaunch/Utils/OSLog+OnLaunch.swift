@@ -1,4 +1,4 @@
-import OSLog
+import os.log
 
 extension OSLog {
     /// `OSLog` used internally to log messages

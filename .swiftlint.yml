@@ -1,3 +1,5 @@
+strict: true
+
 included:
   - Package.swift
   - Sources
@@ -10,8 +12,36 @@ excluded:
   - DerivedData
   - vendor
 
+disabled_rules:
+  - trailing_comma
+  # Preserve replacement-character decoding of malformed HTTP error bodies.
+  - optional_data_string_conversion
+
+# Keep whitespace and layout in swift-format. These opt-ins target correctness.
 opt_in_rules:
+  - async_without_await
+  - balanced_xctest_lifecycle
+  - discarded_notification_center_observer
+  - empty_xctest_method
+  - fatal_error_message
+  - force_unwrapping
+  - identical_operands
+  - implicitly_unwrapped_optional
   - missing_docs
+  - overridden_super_call
+  - prohibited_super_call
+  - redundant_nil_coalescing
+  - unhandled_throwing_task
+  - unowned_variable_capture
+  - unused_parameter
+  - weak_delegate
+
+analyzer_rules:
+  - unused_declaration
+  - unused_import
+
+force_unwrapping:
+  ignored_literal_argument_functions: []
 
 missing_docs:
   error: [open, public]
@@ -19,11 +49,6 @@ missing_docs:
   excludes_inherited_types: false
   excludes_trivial_init: false
   evaluate_effective_access_control_level: true
-
-disabled_rules:
-  - trailing_comma
-  # Preserve replacement-character decoding of malformed HTTP error bodies.
-  - optional_data_string_conversion
 
 line_length:
   warning: 160

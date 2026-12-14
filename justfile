@@ -66,11 +66,29 @@ format-check:
 
 # Check Swift code and GitHub Actions workflows.
 lint:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if [[ "$(uname -s)" == Linux ]]; then
+        runtime_library_path="$(swiftc -print-target-info | jq -er '.paths.runtimeLibraryPaths[] | select(endswith("/swift/linux"))')"
+        export LINUX_SOURCEKIT_LIB_PATH="$(dirname "$(dirname "$runtime_library_path")")"
+    fi
     swiftlint lint --strict --config .swiftlint.yml
     actionlint
 
-# Run all static quality checks.
-analyze: lint format-check
+# Run all static quality checks without building the SDK (Linux or macOS).
+analyze-static: lint format-check
+
+# Run the complete quality gate, including compiler-backed SDK analysis (macOS).
+analyze: analyze-static analyze-compiler
+
+# Check unused declarations and imports using a fresh SDK compiler log (macOS).
+analyze-compiler:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    build_dir="$(mktemp -d)"
+    trap 'rm -rf "$build_dir"' EXIT
+    DERIVED_DATA_PATH="$build_dir" XCODEBUILD_LOG_PATH="$PWD/.build/compiler-analysis.log" just build -configuration Debug SWIFT_COMPILATION_MODE=singlefile
+    swiftlint analyze --strict --config .swiftlint.yml --compiler-log-path .build/compiler-analysis.log
 
 # Run every repository hook, including file safety checks and static analysis.
 check-hooks:
@@ -81,4 +99,6 @@ check-hooks:
 _xcode +args:
     #!/usr/bin/env bash
     set -euo pipefail
-    env NSUnbufferedIO=YES xcodebuild -sdk iphonesimulator -derivedDataPath DerivedData CODE_SIGNING_ALLOWED=NO SWIFT_TREAT_WARNINGS_AS_ERRORS=YES GCC_TREAT_WARNINGS_AS_ERRORS=YES "$@" 2>&1 | xcbeautify --preserve-unbeautified
+    log_path="${XCODEBUILD_LOG_PATH:-${DERIVED_DATA_PATH:-DerivedData}/xcodebuild.log}"
+    mkdir -p "$(dirname "$log_path")"
+    env NSUnbufferedIO=YES xcodebuild -sdk iphonesimulator -derivedDataPath "${DERIVED_DATA_PATH:-DerivedData}" CODE_SIGNING_ALLOWED=NO SWIFT_TREAT_WARNINGS_AS_ERRORS=YES GCC_TREAT_WARNINGS_AS_ERRORS=YES "$@" 2>&1 | tee "$log_path" | xcbeautify --preserve-unbeautified

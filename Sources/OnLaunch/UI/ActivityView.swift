@@ -1,4 +1,3 @@
-import Foundation
 import SwiftUI
 
 struct ActivityView: UIViewControllerRepresentable {
@@ -41,26 +40,6 @@ extension View {
         background(
             ActivityView(
                 items: items,
-                activities: applicationActivities,
-                onComplete: onComplete
-            ))
-    }
-
-    func shareSheet(
-        isPresented: Binding<Bool>,
-        items: [Any],
-        applicationActivities: [UIActivity]? = nil,
-        onComplete: UIActivityViewController.CompletionWithItemsHandler? = nil
-    ) -> some View {
-        background(
-            ActivityView(
-                items: .init(
-                    get: {
-                        isPresented.wrappedValue ? items : []
-                    },
-                    set: { value in
-                        isPresented.wrappedValue = !value.isEmpty
-                    }),
                 activities: applicationActivities,
                 onComplete: onComplete
             ))

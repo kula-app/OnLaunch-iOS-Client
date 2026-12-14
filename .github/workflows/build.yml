@@ -34,3 +34,13 @@ jobs:
 
       - name: Build example for SwiftUI
         run: just example Example-SwiftUI -configuration Release
+
+      - name: Install compiler analysis tools
+        run: brew install swiftlint
+
+      - name: Analyze SDK imports and declarations
+        run: just analyze-compiler
+
+      - name: Run CI diagnostics
+        if: failure()
+        uses: philprime/diagnostics-action@v0.0.3

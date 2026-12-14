@@ -28,3 +28,7 @@ jobs:
       - name: Validate configuration
         uses: philprime/renovate-validator-action@ed138896bb0c614c8127a2069829d81581258bbb # v0.0.2
         timeout-minutes: 5
+
+      - name: Run CI diagnostics
+        if: failure()
+        uses: philprime/diagnostics-action@v0.0.3

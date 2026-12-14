@@ -1,6 +1,7 @@
 brew "actionlint"
 brew "dprint"
 brew "git-cliff"
+brew "jq"
 brew "just"
 brew "pre-commit"
 brew "swiftlint"

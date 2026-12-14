@@ -1,7 +1,7 @@
 import Combine
-import OSLog
 import SwiftUI
 import UIKit
+import os.log
 
 /// Fetches launch messages and coordinates their presentation in the configured host interface.
 @MainActor

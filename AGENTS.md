@@ -9,6 +9,8 @@
 - Preserve the SDK's declared deployment target when changing build or verification settings.
 - Keep public API contracts in source comments and conceptual documentation in the DocC catalog. Preserve DocC double-backtick symbol links.
 - Do not edit generated output in `.build/` or `DerivedData/`.
+- Do not weaken checks, add baselines, or remove or skip tests to make verification pass. Changes to quality gates or lint/formatter suppressions require explicit human review. Keep approved exceptions scoped to the affected declaration and explain why.
+- Do not add speculative abstractions, unused APIs, or compatibility code without a demonstrated requirement. Verify unfamiliar framework contracts against official documentation and compile their actual usage.
 
 ## Verification
 
@@ -29,5 +31,5 @@
 - Run `just docs` after public API documentation or DocC build changes.
 - Run `just test --sanitize` for memory ownership or unsafe-code changes.
 - Run `just check-hooks` after changing hooks or their CI enforcement.
-- For documentation-only or workflow-only changes, run `just analyze` and any directly affected command that can run locally.
+- For documentation-only or workflow-only changes, run `just analyze-static` and any directly affected command that can run locally.
 - Report the checks run and distinguish failures from checks blocked by missing tools, runtimes, or credentials. Do not claim CI results from local checks.
