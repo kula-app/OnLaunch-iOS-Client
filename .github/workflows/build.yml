@@ -39,7 +39,7 @@ jobs:
         run: brew install swiftlint
 
       - name: Analyze SDK imports and declarations
-        run: just analyze-compiler
+        run: just analyze
 
       - name: Run CI diagnostics
         if: failure()

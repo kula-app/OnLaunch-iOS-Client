@@ -35,9 +35,8 @@ Run commands from the repository root. `just` lists the available recipes.
 | `just example Example-SwiftUI` | Build the SwiftUI example.                                          |
 | `just example Example-UIKit`   | Build the UIKit example.                                            |
 | `just format`                  | Apply Swift and dprint formatting.                                  |
-| `just analyze`                 | Run static checks and compiler-backed SDK analysis on macOS.        |
-| `just analyze-static`          | Run SwiftLint, actionlint, and formatting checks on Linux or macOS. |
-| `just analyze-compiler`        | Build the SDK and check unused imports and declarations on macOS.   |
+| `just lint`                    | Run SwiftLint, actionlint, and formatting checks on Linux or macOS. |
+| `just analyze`                 | Build the SDK and check unused imports and declarations on macOS.   |
 
 Tests default to the iPhone 17 Pro simulator. Select another installed simulator using `DESTINATION`:
 
@@ -72,14 +71,16 @@ The documentation workflow validates pull requests and publishes version tags ma
 Run focused tests first, then the full checks:
 
 ```bash
-just test
+just format
+just lint
 just analyze
-just build
-just example Example-SwiftUI
-just example Example-UIKit
+just test
+just build -configuration Release
+just example Example-SwiftUI -configuration Release
+just example Example-UIKit -configuration Release
 ```
 
-For Swift changes, run `just format` before the final `just analyze`. SwiftLint treats warnings as errors even when invoked directly. Compiler-backed analysis uses a fresh SDK build and retains its raw log at `.build/compiler-analysis.log`. Other builds retain their latest raw log at `DerivedData/xcodebuild.log`.
+For Swift changes, run `just format` before the final `just lint`. SwiftLint treats warnings as errors even when invoked directly. Compiler-backed analysis uses a fresh SDK build and retains its raw log at `.build/compiler-analysis.log`. SDK builds and tests retain their latest raw logs at `DerivedData/build-sdk.log` and `DerivedData/test-sdk.log`. Example builds use `DerivedData/build-<scheme>.log`.
 
 Do not add baselines, disable rules broadly, or remove or skip tests to make checks pass. If a check cannot run locally, say which one and why in your pull request.
 

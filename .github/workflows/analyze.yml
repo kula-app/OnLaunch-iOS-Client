@@ -34,7 +34,7 @@ jobs:
         uses: ./.github/actions/setup-swiftlint-linux
 
       - name: Analyze
-        run: just analyze-static
+        run: just lint
 
       - name: Run CI diagnostics
         if: failure()
