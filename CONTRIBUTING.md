@@ -27,15 +27,17 @@ pre-commit install
 
 Run commands from the repository root. `just` lists the available recipes.
 
-| Command                        | Purpose                                           |
-| ------------------------------ | ------------------------------------------------- |
-| `just build`                   | Build the SDK for the iOS Simulator.              |
-| `just docs`                    | Generate the static DocC site.                    |
-| `just test`                    | Build and test the SDK with code coverage.        |
-| `just example Example-SwiftUI` | Build the SwiftUI example.                        |
-| `just example Example-UIKit`   | Build the UIKit example.                          |
-| `just format`                  | Apply Swift and dprint formatting.                |
-| `just analyze`                 | Run SwiftLint, actionlint, and formatting checks. |
+| Command                        | Purpose                                                                                     |
+| ------------------------------ | ------------------------------------------------------------------------------------------- |
+| `just build`                   | Build the SDK for the iOS Simulator.                                                        |
+| `just docs`                    | Generate the static DocC site.                                                              |
+| `just test`                    | Build and test the SDK with code coverage.                                                  |
+| `just example Example-SwiftUI` | Build the SwiftUI example.                                                                  |
+| `just example Example-UIKit`   | Build the UIKit example.                                                                    |
+| `just format`                  | Apply Swift and dprint formatting.                                                          |
+| `just analyze`                 | Run static checks and compiler-backed SDK analysis on macOS.                                |
+| `just analyze-static`          | Run SwiftLint, actionlint, formatting checks, and lint regression probes on Linux or macOS. |
+| `just analyze-compiler`        | Build the SDK and check unused imports and declarations on macOS.                           |
 
 Tests default to the iPhone 17 Pro simulator. Select another installed simulator using `DESTINATION`:
 
@@ -45,7 +47,9 @@ DESTINATION='platform=iOS Simulator,name=iPhone 16 Pro' just test
 
 Build, test, and example recipes treat Swift and C-family compiler warnings as errors and forward additional arguments to Xcode. Build output and test results are written to `DerivedData`, matching CI.
 
-CI runs SDK tests in Debug across the configured simulator platforms through `test.yml`. A separate `build.yml` lane builds the SDK and both examples in Release without enabling testability. The separate Build and Test checks are required before merging.
+CI runs static analysis on Linux through `analyze.yml` and SDK tests in Debug across the configured simulator platforms through `test.yml`. A separate `build.yml` lane builds the SDK and both examples in Release without enabling testability and runs compiler-backed analysis of SDK imports and declarations on macOS.
+
+Configure the repository ruleset to require Analyze, Build, Test, and documentation checks before merging, together with code-owner approval and dismissal of stale approvals. Changes to checks, test coverage, and lint or formatter suppressions require human review. Keep exceptions narrowly scoped and explain their rationale.
 
 Test recipes explicitly enable testability for `@testable` imports. Verify production compilation locally when changing compiler settings or configuration-sensitive behavior:
 
@@ -75,7 +79,9 @@ just example Example-SwiftUI
 just example Example-UIKit
 ```
 
-For Swift changes, run `just format` before the final `just analyze`. If a check cannot run locally, say which one and why in your pull request.
+For Swift changes, run `just format` before the final `just analyze`. SwiftLint treats warnings as errors even when invoked directly. `just test-lint` verifies that the configuration rejects unsafe patterns. Compiler-backed analysis uses a fresh SDK build and retains its raw log at `.build/compiler-analysis.log`. Other builds retain their latest raw log at `DerivedData/xcodebuild.log`.
+
+Do not add baselines, disable rules broadly, or remove or skip tests to make checks pass. If a check cannot run locally, say which one and why in your pull request.
 
 ### Issues
 

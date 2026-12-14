@@ -1,5 +1,5 @@
 import Foundation
-import OSLog
+import os.log
 
 class DataMapper {
     static func mapMessageDtos(_ dtos: [ApiMessageDto]) -> [Message] {
