@@ -48,7 +48,7 @@ public class OnLaunch: NSObject {
 
         /// ID of the app in the App Store
         ///
-        /// If not defined, the ``ActionType.openInAppStore`` will throw a non-crashing assertion
+        /// If not defined, opening the app's App Store page triggers a non-crashing assertion
         public var appStoreId: Int?
     }
 

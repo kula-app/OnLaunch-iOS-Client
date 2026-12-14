@@ -30,6 +30,7 @@ Run commands from the repository root. `just` lists the available recipes.
 | Command                        | Purpose                                           |
 | ------------------------------ | ------------------------------------------------- |
 | `just build`                   | Build the SDK for the iOS Simulator.              |
+| `just docs`                    | Generate the static DocC site.                    |
 | `just test`                    | Build and test the SDK with code coverage.        |
 | `just example Example-SwiftUI` | Build the SwiftUI example.                        |
 | `just example Example-UIKit`   | Build the UIKit example.                          |
@@ -43,6 +44,14 @@ DESTINATION='platform=iOS Simulator,name=iPhone 16 Pro' just test
 ```
 
 Build and test recipes forward additional arguments to Xcode, for example `just build -configuration Release`. Build output and test results are written to `DerivedData`, matching CI.
+
+## Documentation
+
+`just docs` builds the DocC catalog in `Sources/OnLaunch/OnLaunch.docc` together with the public symbol graphs for the iOS Simulator. It treats DocC warnings as errors and writes the static site to `.build/documentation`. Pass the hosting base path when publishing beneath a URL path, for example `just docs OnLaunch-iOS-Client`.
+
+Keep API contracts in source comments and organize related symbols in the catalog's Topics sections. DocC catalog Markdown is excluded from dprint to preserve double-backtick symbol links.
+
+The documentation workflow validates pull requests and publishes version tags matching `*.*.*` to GitHub Pages. Configure the repository's Pages source as **GitHub Actions** and allow version tags to deploy to the `github-pages` environment.
 
 ## Run checks
 
