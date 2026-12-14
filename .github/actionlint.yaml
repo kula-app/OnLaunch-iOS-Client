@@ -3,8 +3,4 @@ self-hosted-runner:
   labels:
     - xcode-27
 
-paths:
-  .github/workflows/publish-release.yml:
-    ignore:
-      # Release automation is migrated separately from the development setup.
-      - 'the runner of "marvinpinto/action-automatic-releases@latest" action is too old'
+paths: {}
