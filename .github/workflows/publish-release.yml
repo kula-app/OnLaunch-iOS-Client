@@ -31,7 +31,7 @@ jobs:
   verify-analysis:
     name: Verify repository checks
     if: github.event_name != 'pull_request'
-    uses: ./.github/workflows/analyze.yml
+    uses: ./.github/workflows/lint.yml
 
   verify-documentation:
     name: Verify documentation
