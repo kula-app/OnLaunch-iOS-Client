@@ -1,4 +1,4 @@
-name: Analyze
+name: Lint
 
 on:
   push:
@@ -15,8 +15,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  analyze:
-    name: Analyze
+  lint:
+    name: Lint
     # The SwiftLint release binary requires libxml2.so.2, available on Ubuntu 24.04.
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -24,7 +24,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
 
-      - name: Install analysis tools
+      - name: Install lint tools
         run: |
           eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
           brew bundle --file Brewfile-ci
@@ -33,7 +33,7 @@ jobs:
       - name: Set up SwiftLint
         uses: ./.github/actions/setup-swiftlint-linux
 
-      - name: Analyze
+      - name: Lint
         run: just lint
 
       - name: Run CI diagnostics
