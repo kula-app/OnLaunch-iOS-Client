@@ -1,4 +1,4 @@
-#if !os(macOS)
+#if !os(macOS) && !os(tvOS)
     import SwiftUI
 
     struct ActivityView: UIViewControllerRepresentable {

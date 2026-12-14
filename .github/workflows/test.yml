@@ -120,3 +120,67 @@ jobs:
       - name: Run CI diagnostics
         if: failure()
         uses: philprime/diagnostics-action@af83b384f4aa898a9000ef8d580f11744208bd86 # v0.0.3
+
+  tvos:
+    name: tvOS ${{ matrix.os-version }}
+    runs-on: ${{ matrix.runs-on }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runs-on: macos-15
+            xcode-version: "16.4"
+            os-version: "18"
+            device: Apple TV 4K (3rd generation)
+          - runs-on: macos-26
+            xcode-version: "26"
+            os-version: "26"
+            device: Apple TV 4K (3rd generation)
+          - runs-on: xcode-27
+            xcode-version: "27"
+            os-version: "27"
+            device: Apple TV 4K (4th generation)
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Set up build and test tools
+        uses: ./.github/actions/setup-tools
+        with:
+          profile: build
+          xcode-version: ${{ matrix.xcode-version }}
+
+      - name: Build SDK
+        run: just build-tvos -configuration Release
+
+      - name: Wait for tvOS Simulator
+        id: simulator
+        uses: kula-app/wait-for-services-action/ios-simulator@6a5f1c7cacaddc8f9c83de8693811f908d71902d # v1.3.0
+        with:
+          platform: tvOS
+          os-version: ${{ matrix.os-version }}
+          device: ${{ matrix.device }}
+          boot: true
+
+      - name: Run SDK tests
+        env:
+          DESTINATION: platform=tvOS Simulator,id=${{ steps.simulator.outputs.udid }}
+        run: just test-tvos --sanitize -configuration Debug
+
+      - name: Build examples
+        run: just build-example-tvos -configuration Release
+
+      - name: Upload logs and test results
+        if: failure() || cancelled()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: tvos-${{ matrix.os-version }}-logs
+          path: |
+            DerivedData/*.log
+            DerivedData/Logs/Test/*.xcresult
+          retention-days: 7
+
+      - name: Run CI diagnostics
+        if: failure()
+        uses: philprime/diagnostics-action@af83b384f4aa898a9000ef8d580f11744208bd86 # v0.0.3

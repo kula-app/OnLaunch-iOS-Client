@@ -13,8 +13,10 @@ struct MessageView: View {
     let options: OnLaunch.Options
     let completionHandler: () -> Void
 
-    @State private var presentedLinkUrl: URL?
-    @State private var shareSheetItems: [Any] = []
+    #if !os(tvOS)
+        @State private var presentedLinkUrl: URL?
+        @State private var shareSheetItems: [Any] = []
+    #endif
 
     // MARK: - View Body
 
@@ -33,6 +35,8 @@ struct MessageView: View {
                             .resizable()
                             #if os(macOS)
                                 .foregroundStyle(Color(nsColor: .systemGray), Color(nsColor: .controlBackgroundColor))
+                            #elseif os(tvOS)
+                                .foregroundStyle(Color.gray, Color.gray.opacity(0.2))
                             #else
                                 .foregroundStyle(Color(uiColor: .systemGray), Color(uiColor: .systemGray5))
                             #endif
@@ -41,6 +45,9 @@ struct MessageView: View {
                     }
                 )
                 .opacity(message.isBlocking ? 0.0 : 1.0)
+                #if os(tvOS)
+                    .disabled(message.isBlocking)
+                #endif
             }
             .padding(.leading, 12)
             .padding(.trailing, 5)
@@ -56,6 +63,9 @@ struct MessageView: View {
                         .multilineTextAlignment(.leading)
                 }
                 .padding(.vertical, 20)
+                #if os(tvOS)
+                    .focusable()
+                #endif
                 actionsView
             }
             .frame(maxWidth: .infinity)
@@ -67,14 +77,24 @@ struct MessageView: View {
             .frame(width: 480, height: 480)
             .interactiveDismissDisabled()
         #endif
-        .sheet(item: $presentedLinkUrl) { url in
-            #if os(macOS)
-                BrowserView(url: url)
-            #else
-                SafariView(url: url)
-            #endif
-        }
-        .shareSheet(items: $shareSheetItems)
+        #if os(tvOS)
+            .frame(width: 960, height: 640)
+            .interactiveDismissDisabled()
+            .onExitCommand {
+                guard !message.isBlocking else { return }
+                dismiss()
+                completionHandler()
+            }
+        #else
+            .sheet(item: $presentedLinkUrl) { url in
+                #if os(macOS)
+                    BrowserView(url: url)
+                #else
+                    SafariView(url: url)
+                #endif
+            }
+            .shareSheet(items: $shareSheetItems)
+        #endif
     }
 
     var actionsView: some View {
@@ -104,18 +124,26 @@ struct MessageView: View {
                 }
             }
             .openLinkAction { link in
-                switch link.target ?? .inAppBrowser {
-                case .inAppBrowser:
-                    presentedLinkUrl = link.url
-                case .shareSheet:
-                    shareSheetItems = [link.url]
-                case .systemBrowser:
+                #if os(tvOS)
                     openURL(link.url) { success in
                         if !success {
-                            assertionFailure("Failed to open URL in system browser: \(link.url)")
+                            assertionFailure("Failed to open URL: \(link.url)")
                         }
                     }
-                }
+                #else
+                    switch link.target ?? .inAppBrowser {
+                    case .inAppBrowser:
+                        presentedLinkUrl = link.url
+                    case .shareSheet:
+                        shareSheetItems = [link.url]
+                    case .systemBrowser:
+                        openURL(link.url) { success in
+                            if !success {
+                                assertionFailure("Failed to open URL in system browser: \(link.url)")
+                            }
+                        }
+                    }
+                #endif
             }
     }
 }

@@ -67,6 +67,10 @@ class DataMapper {
         case nil:
             target = nil
         }
+        #if os(tvOS)
+            // tvOS has neither an in-app browser nor a share sheet.
+            guard target == .systemBrowser else { return nil }
+        #endif
         return Action(
             kind: .link(
                 .init(

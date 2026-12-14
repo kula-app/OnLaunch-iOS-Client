@@ -3,6 +3,7 @@ options:
   deploymentTarget:
     iOS: "15.0"
     macOS: "12.0"
+    tvOS: "15.0"
   createIntermediateGroups: true
 packages:
   OnLaunch:
@@ -91,4 +92,36 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: app.kula.onlaunch.ExampleAppKit
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.developer-tools
         INFOPLIST_KEY_NSPrincipalClass: NSApplication
+    scheme: {}
+  tvOS-SwiftUI:
+    type: application
+    platform: tvOS
+    sources:
+      - path: iOS-SwiftUI/App/Sources
+    dependencies:
+      - package: OnLaunch
+    settings:
+      base:
+        TARGETED_DEVICE_FAMILY: "3"
+        PRODUCT_NAME: ExampleTVSwiftUI
+        PRODUCT_MODULE_NAME: ExampleTVSwiftUI
+        PRODUCT_BUNDLE_IDENTIFIER: app.kula.onlaunch.ExampleTVSwiftUI
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+    scheme: {}
+  tvOS-UIKit:
+    type: application
+    platform: tvOS
+    sources:
+      - path: tvOS-UIKit/App/Sources
+    dependencies:
+      - package: OnLaunch
+    settings:
+      base:
+        TARGETED_DEVICE_FAMILY: "3"
+        PRODUCT_NAME: ExampleTVUIKit
+        PRODUCT_MODULE_NAME: ExampleTVUIKit
+        PRODUCT_BUNDLE_IDENTIFIER: app.kula.onlaunch.ExampleTVUIKit
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
     scheme: {}
