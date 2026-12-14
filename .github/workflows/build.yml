@@ -1,0 +1,40 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_name != 'main' }}
+
+jobs:
+  build:
+    name: Build
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Install build tools
+        run: brew install just xcbeautify
+
+      - name: Build SDK
+        run: just build -configuration Release
+
+      - name: Build example for UIKit
+        run: just example Example-UIKit -configuration Release
+
+      - name: Build example for SwiftUI
+        run: just example Example-SwiftUI -configuration Release
+
+      - name: Run CI diagnostics
+        if: failure()
+        uses: philprime/diagnostics-action@v0.0.3

@@ -3,7 +3,6 @@ included:
   - Sources
   - Tests
   - Examples
-  - Dangerfile.swift
 
 excluded:
   - .build
