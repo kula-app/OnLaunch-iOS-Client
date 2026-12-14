@@ -36,51 +36,6 @@ jobs:
     permissions:
       contents: write
 
-  lint-required-check:
-    name: Lint
-    needs: [lint]
-    if: always()
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - name: Require successful lint
-        if: needs.lint.result != 'success'
-        run: exit 1
-
-      - name: Run CI diagnostics
-        if: failure()
-        uses: philprime/diagnostics-action@v0.0.3
-
-  build-required-check:
-    name: Build
-    needs: [build]
-    if: always()
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - name: Require successful build
-        if: needs.build.result != 'success'
-        run: exit 1
-
-      - name: Run CI diagnostics
-        if: failure()
-        uses: philprime/diagnostics-action@v0.0.3
-
-  test-required-check:
-    name: Test
-    needs: [test]
-    if: always()
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - name: Require successful test
-        if: needs.test.result != 'success'
-        run: exit 1
-
-      - name: Run CI diagnostics
-        if: failure()
-        uses: philprime/diagnostics-action@v0.0.3
-
   release-required-check:
     name: Release - Required Check
     needs: [release]
