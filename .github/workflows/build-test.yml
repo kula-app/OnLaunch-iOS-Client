@@ -75,17 +75,3 @@ jobs:
       - name: Run CI diagnostics
         if: failure()
         uses: philprime/diagnostics-action@v0.0.3
-
-  # Temporary PR validation. Remove after checking the diagnostics output.
-  diagnostics-validation:
-    name: Validate failure diagnostics (temporary)
-    if: github.event_name == 'pull_request' && github.head_ref == 'philprime/ci/perf'
-    runs-on: macos-26
-    timeout-minutes: 10
-    steps:
-      - name: Fail intentionally to exercise diagnostics
-        run: exit 1
-
-      - name: Run CI diagnostics
-        if: failure()
-        uses: philprime/diagnostics-action@v0.0.3
