@@ -9,7 +9,7 @@ setup:
     brew bundle
     swift package resolve
 
-# Build the SDK for the iOS Simulator. Pass Xcode arguments such as -configuration Release.
+# Build the SDK for the iOS Simulator with warnings as errors. Pass -configuration Release to verify optimized builds.
 build *args:
     just _xcode -workspace . -scheme OnLaunch-iOS-Client -destination 'generic/platform=iOS Simulator' build "$@"
 
@@ -31,7 +31,7 @@ docs hosting-base-path="" *args:
 
 # Run SDK tests. Override DESTINATION to select an installed simulator.
 test *args:
-    just _xcode -workspace . -scheme OnLaunch-iOS-Client -destination "${DESTINATION:-platform=iOS Simulator,name=iPhone 17 Pro}" -enableCodeCoverage YES build test "$@"
+    just _xcode -workspace . -scheme OnLaunch-iOS-Client -destination "${DESTINATION:-platform=iOS Simulator,name=iPhone 17 Pro}" -enableCodeCoverage YES ENABLE_TESTABILITY=YES build test "$@"
 
 # Build an example, e.g. just example Example-SwiftUI.
 example name *args:
@@ -68,4 +68,4 @@ analyze: lint format-check
 _xcode +args:
     #!/usr/bin/env bash
     set -euo pipefail
-    env NSUnbufferedIO=YES xcodebuild -sdk iphonesimulator -derivedDataPath DerivedData CODE_SIGNING_ALLOWED=NO "$@" 2>&1 | xcbeautify --preserve-unbeautified
+    env NSUnbufferedIO=YES xcodebuild -sdk iphonesimulator -derivedDataPath DerivedData CODE_SIGNING_ALLOWED=NO SWIFT_TREAT_WARNINGS_AS_ERRORS=YES GCC_TREAT_WARNINGS_AS_ERRORS=YES "$@" 2>&1 | xcbeautify --preserve-unbeautified

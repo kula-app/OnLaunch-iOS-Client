@@ -1,27 +1,28 @@
-name: Build & Test
+name: Test
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
   pull_request:
+  workflow_call:
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: test-${{ github.ref }}
   cancel-in-progress: ${{ github.ref_name != 'main' }}
 
 jobs:
-  build-test-iOS:
-    name: Build & Test - ${{ matrix.os }}
-    runs-on: ${{ matrix.runs-on }}
+  test:
+    name: Debug tests - ${{ matrix.platform.os }}
+    runs-on: ${{ matrix.platform.runs-on }}
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        include:
+        platform:
           - os: "iOS 26"
             runs-on: macos-26
             destination: "OS=26.2,name=iPhone 17 Pro"
@@ -38,32 +39,24 @@ jobs:
       - name: Install build tools
         run: brew install just xcbeautify
 
-      - name: Build & test package for iOS
+      - name: Run SDK tests
         env:
-          DESTINATION: ${{ matrix.destination }}
-        run: just test
-
-      - name: Build example for UIKit
-        run: just example Example-UIKit
-
-      - name: Build example for SwiftUI
-        run: just example Example-SwiftUI
+          DESTINATION: ${{ matrix.platform.destination }}
+        run: just test -configuration Debug
 
       - name: Upload result files on failure
         uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: Result ${{ matrix.os }}.xcresult
+          name: Result Debug ${{ matrix.platform.os }}.xcresult
           path: DerivedData/Logs/Test/*.xcresult
 
-  build-test-required-check:
-    name: Build & Test - Required Check
-    needs: [build-test-iOS]
+  test-required-check:
+    name: Test
+    needs: [test]
     if: always()
     runs-on: ubuntu-latest
     steps:
-      - name: Check for failures
-        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
-        run: |
-          echo "One of the Build & Test jobs has failed or was cancelled."
-          exit 1
+      - name: Require successful tests
+        if: needs.test.result != 'success'
+        run: exit 1
