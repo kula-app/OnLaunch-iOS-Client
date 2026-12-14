@@ -8,6 +8,9 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.ref_name != 'main' }}
@@ -16,6 +19,7 @@ jobs:
   build-test-iOS:
     name: Build & Test - ${{ matrix.os }}
     runs-on: ${{ matrix.runs-on }}
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -36,48 +40,19 @@ jobs:
           # Set the fetch-depth > 1 or set to 0 for codecov upload detection
           fetch-depth: 2
 
-      - name: Enable development dependencies
-        run: sed -i.bak "s/\/\/dev//g" Package.swift
+      - name: Install build tools
+        run: brew install just xcbeautify
 
       - name: Build & test package for iOS
-        run: |
-          set -o pipefail && \
-          env NSUnbufferedIO=YES \
-          xcodebuild \
-            -workspace . \
-            -scheme "OnLaunch-iOS-Client" \
-            -sdk iphonesimulator \
-            -destination "${{ matrix.destination }}" \
-            -enableCodeCoverage YES \
-            -derivedDataPath DerivedData \
-            CODE_SIGNING_ALLOWED="NO" \
-            build test 2>&1 | xcbeautify --preserve-unbeautified
+        env:
+          DESTINATION: ${{ matrix.destination }}
+        run: just test
 
       - name: Build example for UIKit
-        run: |
-          set -o pipefail && \
-          env NSUnbufferedIO=YES \
-          xcodebuild \
-            -project Examples/Examples.xcodeproj \
-            -scheme "Example-UIKit" \
-            -sdk iphonesimulator \
-            -destination "${{ matrix.destination }}" \
-            -derivedDataPath DerivedData \
-            CODE_SIGNING_ALLOWED="NO" \
-            build 2>&1 | xcbeautify --preserve-unbeautified
+        run: just example Example-UIKit
 
       - name: Build example for SwiftUI
-        run: |
-          set -o pipefail && \
-          env NSUnbufferedIO=YES \
-          xcodebuild \
-            -project Examples/Examples.xcodeproj \
-            -scheme "Example-SwiftUI" \
-            -sdk iphonesimulator \
-            -destination "${{ matrix.destination }}" \
-            -derivedDataPath DerivedData \
-            CODE_SIGNING_ALLOWED="NO" \
-            build 2>&1 | xcbeautify --preserve-unbeautified
+        run: just example Example-SwiftUI
 
       - name: Upload result files on failure
         uses: actions/upload-artifact@v7
@@ -89,11 +64,11 @@ jobs:
       - name: Generate code coverage reports
         run: |
           mkdir -p coverage
-          PROFDATA_PATH=$(pwd)/$(find DerivedData -name "*.profdata")
+          PROFDATA_PATH="$(pwd)/$(find DerivedData -name "*.profdata")"
           echo "Detected profdata at path: $PROFDATA_PATH"
           xcrun llvm-cov export \
-            $(pwd)/DerivedData/Build/Products/Debug-iphonesimulator/OnLaunchTests.xctest/OnLaunchTests \
-            --instr-profile $PROFDATA_PATH \
+            "$(pwd)/DerivedData/Build/Products/Debug-iphonesimulator/OnLaunchTests.xctest/OnLaunchTests" \
+            --instr-profile "$PROFDATA_PATH" \
             --format="lcov" > coverage/coverage.lcov
 
       - name: Upload code coverage to Codecov

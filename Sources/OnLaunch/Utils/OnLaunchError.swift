@@ -7,11 +7,11 @@ public enum OnLaunchError: LocalizedError {
 
     public var errorDescription: String? {
         switch self {
-        case let .invalidBaseURL(url):
+        case .invalidBaseURL(let url):
             return "The provided base URL '\(url)' is not valid"
         case .appIdNotConfigured:
             return "You must configure an app ID"
-        case let .failedToFetchMessages(response: response, data: data):
+        case .failedToFetchMessages(let response, let data):
             return "Failed to fetch messages, reason: \(response.statusCode) \(data ?? "")"
         }
     }

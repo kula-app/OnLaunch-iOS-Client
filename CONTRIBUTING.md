@@ -6,6 +6,58 @@ Thank you for taking your time to contribute to our project!
 
 To get an overview of the project, please read the [README](https://github.com/kula-app/OnLaunch-iOS-Client/blob/main/README.md). There you can find the instructions on how to get started with the code.
 
+## Set up your environment
+
+Use macOS with Xcode selected through `xcode-select`, including an installed iOS Simulator runtime. Formatting requires Swift 6 or later. This does not change the SDK's Swift tools version or deployment target.
+
+Install Just, then install the development tools and resolve SwiftPM dependencies:
+
+```bash
+brew install just
+just setup
+```
+
+Optionally enable the formatting and static-analysis hooks:
+
+```bash
+pre-commit install
+```
+
+## Development commands
+
+Run commands from the repository root. `just` lists the available recipes.
+
+| Command                        | Purpose                                           |
+| ------------------------------ | ------------------------------------------------- |
+| `just build`                   | Build the SDK for the iOS Simulator.              |
+| `just test`                    | Build and test the SDK with code coverage.        |
+| `just example Example-SwiftUI` | Build the SwiftUI example.                        |
+| `just example Example-UIKit`   | Build the UIKit example.                          |
+| `just format`                  | Apply Swift and dprint formatting.                |
+| `just analyze`                 | Run SwiftLint, actionlint, and formatting checks. |
+
+Tests default to the iPhone 17 Pro simulator. Select another installed simulator using `DESTINATION`:
+
+```bash
+DESTINATION='platform=iOS Simulator,name=iPhone 16 Pro' just test
+```
+
+Build and test recipes forward additional arguments to Xcode, for example `just build -configuration Release`. Build output and test results are written to `DerivedData`, matching CI.
+
+## Run checks
+
+Run focused tests first, then the full checks:
+
+```bash
+just test
+just analyze
+just build
+just example Example-SwiftUI
+just example Example-UIKit
+```
+
+For Swift changes, run `just format` before the final `just analyze`. If a check cannot run locally, say which one and why in your pull request.
+
 ### Issues
 
 #### Create a new issue
@@ -18,7 +70,7 @@ Scan through our [existing issues](https://github.com/kula-app/OnLaunch-iOS-Clie
 
 #### Commit your changes
 
-When you are satisfied with your changes, commit them. 
+When you are satisfied with your changes, commit them.
 
 ### Pull Request (PR)
 

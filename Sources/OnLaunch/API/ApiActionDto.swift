@@ -26,7 +26,7 @@ struct ApiActionDto: Decodable {
                 return "LINK"
             case .openInAppStore:
                 return "OPEN_APP_IN_APP_STORE"
-            case let .unknown(value):
+            case .unknown(let value):
                 return value
             }
         }

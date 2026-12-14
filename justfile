@@ -1,0 +1,55 @@
+set positional-arguments := true
+
+# List available commands.
+default:
+    @just --list
+
+# Install development tools and resolve dependencies (macOS with Homebrew).
+setup:
+    brew bundle
+    swift package resolve
+
+# Build the SDK for the iOS Simulator. Pass Xcode arguments such as -configuration Release.
+build *args:
+    just _xcode -workspace . -scheme OnLaunch-iOS-Client -destination 'generic/platform=iOS Simulator' build "$@"
+
+# Run SDK tests. Override DESTINATION to select an installed simulator.
+test *args:
+    just _xcode -workspace . -scheme OnLaunch-iOS-Client -destination "${DESTINATION:-platform=iOS Simulator,name=iPhone 17 Pro}" -enableCodeCoverage YES build test "$@"
+
+# Build an example, e.g. just example Example-SwiftUI.
+example name *args:
+    just _xcode -project Examples/Examples.xcodeproj -scheme "$1" -destination 'generic/platform=iOS Simulator' build "${@:2}"
+
+# Apply Swift and dprint formatting, including examples.
+format:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    paths=(Sources Tests Package.swift Dangerfile.swift)
+    if [[ -d Examples ]]; then paths+=(Examples); fi
+    swift format format --configuration .swift-format.json --in-place --recursive --parallel "${paths[@]}"
+    dprint fmt
+
+# Check formatting without modifying files.
+format-check:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    paths=(Sources Tests Package.swift Dangerfile.swift)
+    if [[ -d Examples ]]; then paths+=(Examples); fi
+    swift format lint --configuration .swift-format.json --recursive --parallel --strict "${paths[@]}"
+    dprint check
+
+# Check Swift code and GitHub Actions workflows.
+lint:
+    swiftlint lint --strict --config .swiftlint.yml
+    actionlint
+
+# Run all static quality checks.
+analyze: lint format-check
+
+# Use the same build output and log formatting locally and in CI.
+[private]
+_xcode +args:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    env NSUnbufferedIO=YES xcodebuild -sdk iphonesimulator -derivedDataPath DerivedData CODE_SIGNING_ALLOWED=NO "$@" 2>&1 | xcbeautify --preserve-unbeautified

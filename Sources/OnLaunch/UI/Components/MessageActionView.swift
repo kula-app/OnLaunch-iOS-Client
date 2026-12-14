@@ -30,7 +30,7 @@ struct MessageActionView: View {
                 dismiss()
             case .openAppInAppStore:
                 openAppInAppStore()
-            case let .link(linkAction):
+            case .link(let linkAction):
                 openLink(linkAction)
             }
         }

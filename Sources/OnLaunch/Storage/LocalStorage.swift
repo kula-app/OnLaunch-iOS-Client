@@ -25,8 +25,9 @@ class LocalStorage {
     }
 
     private func readListOfMarkedMessages() -> Set<Message.ID> {
-        Set(defaults.stringArray(forKey: "message-ids")?.compactMap { id in
-            Message.ID(id)
-        } ?? [])
+        Set(
+            defaults.stringArray(forKey: "message-ids")?.compactMap { id in
+                Message.ID(id)
+            } ?? [])
     }
 }

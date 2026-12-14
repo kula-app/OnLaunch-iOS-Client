@@ -21,17 +21,20 @@ struct MessageView: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
                 Spacer()
-                Button(action: {
-                    dismiss()
-                    completionHandler()
-                }, label: {
-                    Image(systemName: "xmark.circle.fill")
-                        .symbolRenderingMode(.palette)
-                        .resizable()
-                        .foregroundStyle(Color(uiColor: .systemGray), Color(uiColor: .systemGray5))
-                        .frame(width: 30, height: 30)
-                        .padding(7)
-                })
+                Button(
+                    action: {
+                        dismiss()
+                        completionHandler()
+                    },
+                    label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .symbolRenderingMode(.palette)
+                            .resizable()
+                            .foregroundStyle(Color(uiColor: .systemGray), Color(uiColor: .systemGray5))
+                            .frame(width: 30, height: 30)
+                            .padding(7)
+                    }
+                )
                 .opacity(message.isBlocking ? 0.0 : 1.0)
             }
             .padding(.leading, 12)
@@ -77,7 +80,8 @@ struct MessageView: View {
             }
             .openAppInAppStoreAction {
                 guard let appStoreId = options.appStoreId,
-                      let url = URL(string: "https://apps.apple.com/app/id\(appStoreId)") else {
+                    let url = URL(string: "https://apps.apple.com/app/id\(appStoreId)")
+                else {
                     return assertionFailure("Failed to create App Store store page url")
                 }
                 UIApplication.shared.open(url) { success in

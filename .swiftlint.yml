@@ -1,8 +1,20 @@
 included:
-  - Sources
-  - Danger.swift
-excluded:
   - Package.swift
+  - Sources
+  - Tests
+  - Examples
+  - Dangerfile.swift
+
+excluded:
+  - .build
+  - .git
+  - DerivedData
+  - vendor
+
+disabled_rules:
+  - trailing_comma
+  # Preserve replacement-character decoding of malformed HTTP error bodies.
+  - optional_data_string_conversion
 
 line_length:
   warning: 160
