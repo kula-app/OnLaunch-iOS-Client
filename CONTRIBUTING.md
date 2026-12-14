@@ -81,7 +81,7 @@ just example Example-UIKit
 
 For Swift changes, run `just format` before the final `just analyze`. SwiftLint treats warnings as errors even when invoked directly. Compiler-backed analysis uses a fresh SDK build and retains its raw log at `.build/compiler-analysis.log`. Other builds retain their latest raw log at `DerivedData/xcodebuild.log`.
 
-Run `just test-sanitize` for changes affecting memory ownership or unsafe code. It runs Debug tests with AddressSanitizer and accepts the same destination overrides and test filters as `just test`. The test workflow requires this sanitizer lane alongside the Debug test matrix.
+Run `just test --sanitize` for changes affecting memory ownership or unsafe code. It enables AddressSanitizer and accepts the same destination overrides and test filters as `just test`. The test workflow requires this sanitizer lane alongside the Debug test matrix.
 
 Do not add baselines, disable rules broadly, or remove or skip tests to make checks pass. If a check cannot run locally, say which one and why in your pull request.
 

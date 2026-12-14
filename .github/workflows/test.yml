@@ -80,7 +80,7 @@ jobs:
         run: brew install just xcbeautify
 
       - name: AddressSanitizer tests
-        run: just test-sanitize
+        run: just test --sanitize
 
       - name: Upload result files on failure
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
