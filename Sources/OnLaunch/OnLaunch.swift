@@ -1,8 +1,9 @@
 import Combine
-import OSLog
 import SwiftUI
 import UIKit
+import os.log
 
+/// Fetches remote messages and presents them in the configured host interface.
 @MainActor
 public class OnLaunch: NSObject {
     // MARK: - Types

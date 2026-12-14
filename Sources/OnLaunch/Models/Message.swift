@@ -1,5 +1,3 @@
-import Foundation
-
 /// Structure of a message to be displayed to the user
 struct Message: Identifiable {
     /// Unique identifier of this message.

@@ -4,6 +4,8 @@ import os.log
 class LocalStorage {
     private let defaults: UserDefaults
 
+    // Preserve fail-fast initialization of the existing fixed persistence suite.
+    // swiftlint:disable:next force_unwrapping
     init(defaults: UserDefaults = .init(suiteName: "OnLaunch")!) {
         self.defaults = defaults
     }

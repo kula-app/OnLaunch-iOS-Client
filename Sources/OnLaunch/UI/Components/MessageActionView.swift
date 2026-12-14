@@ -1,10 +1,6 @@
 import SwiftUI
 
 struct MessageActionView: View {
-    // MARK: - Environment
-
-    @Environment(\.theme) private var theme: Theme
-
     // MARK: - State
 
     let action: Action

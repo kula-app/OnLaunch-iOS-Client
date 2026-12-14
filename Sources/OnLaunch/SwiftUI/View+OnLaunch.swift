@@ -20,6 +20,7 @@ public struct OnLaunchModifier: ViewModifier {
         }
     }
 
+    /// Presents messages and checks for updates when the scene becomes active.
     @ViewBuilder
     public func body(content: Content) -> some View {
         // Listening for scene phase changes can be used to trigger OnLaunch checks

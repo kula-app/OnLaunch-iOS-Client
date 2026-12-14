@@ -16,19 +16,25 @@ concurrency:
 
 jobs:
   analyze:
-    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     name: Analyze
-    runs-on: macos-26
+    # The SwiftLint release binary requires libxml2.so.2, available on Ubuntu 24.04.
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@v6
 
       - name: Install analysis tools
-        run: brew bundle --file Brewfile-ci
+        run: |
+          eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+          brew bundle --file Brewfile-ci
+          echo "/home/linuxbrew/.linuxbrew/bin" >> "$GITHUB_PATH"
+
+      - name: Set up SwiftLint
+        uses: ./.github/actions/setup-swiftlint-linux
 
       - name: Analyze
-        run: just analyze
+        run: just analyze-static
 
       - name: Run CI diagnostics
         if: failure()

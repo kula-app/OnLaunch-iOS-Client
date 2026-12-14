@@ -7,7 +7,7 @@ final class RequestContextTests: XCTestCase {
 
     func testApplyTo_bundleIdIsNotDefined_headerShouldNotBeSet() throws {
         // -- Arrange --
-        var request = URLRequest(url: URL(string: "http://testing.local")!)
+        var request = URLRequest(url: try XCTUnwrap(URL(string: "http://testing.local")))
         let context = RequestContext(
             bundleId: nil,
             bundleVersion: nil,
@@ -27,7 +27,7 @@ final class RequestContextTests: XCTestCase {
 
     func testApplyTo_bundleIdIsDefined_headerShouldBeSet() throws {
         // -- Arrange --
-        var request = URLRequest(url: URL(string: "http://testing.local")!)
+        var request = URLRequest(url: try XCTUnwrap(URL(string: "http://testing.local")))
         let context = RequestContext(
             bundleId: "BUNDLE ID",
             bundleVersion: nil,
@@ -49,7 +49,7 @@ final class RequestContextTests: XCTestCase {
 
     func testApplyTo_bundleVersionIsNotDefined_headerShouldNotBeSet() throws {
         // -- Arrange --
-        var request = URLRequest(url: URL(string: "http://testing.local")!)
+        var request = URLRequest(url: try XCTUnwrap(URL(string: "http://testing.local")))
         let context = RequestContext(
             bundleId: nil,
             bundleVersion: nil,
@@ -69,7 +69,7 @@ final class RequestContextTests: XCTestCase {
 
     func testApplyTo_bundleVersionIsDefined_headerShouldBeSet() throws {
         // -- Arrange --
-        var request = URLRequest(url: URL(string: "http://testing.local")!)
+        var request = URLRequest(url: try XCTUnwrap(URL(string: "http://testing.local")))
         let context = RequestContext(
             bundleId: nil,
             bundleVersion: "BUNDLE VERSION",
@@ -91,7 +91,7 @@ final class RequestContextTests: XCTestCase {
 
     func testApplyTo_localeShouldBeSetInHeader() throws {
         // -- Arrange --
-        var request = URLRequest(url: URL(string: "http://testing.local")!)
+        var request = URLRequest(url: try XCTUnwrap(URL(string: "http://testing.local")))
         let context = RequestContext(
             bundleId: nil,
             bundleVersion: nil,
@@ -113,7 +113,7 @@ final class RequestContextTests: XCTestCase {
 
     func testApplyTo_localeLanguageCodeIsNotDefined_headerShouldNotBeSet() throws {
         // -- Arrange --
-        var request = URLRequest(url: URL(string: "http://testing.local")!)
+        var request = URLRequest(url: try XCTUnwrap(URL(string: "http://testing.local")))
         let context = RequestContext(
             bundleId: nil,
             bundleVersion: nil,
@@ -133,7 +133,7 @@ final class RequestContextTests: XCTestCase {
 
     func testApplyTo_localeLanguageCodeIsDefined_headerShouldBeSet() throws {
         // -- Arrange --
-        var request = URLRequest(url: URL(string: "http://testing.local")!)
+        var request = URLRequest(url: try XCTUnwrap(URL(string: "http://testing.local")))
         let context = RequestContext(
             bundleId: nil,
             bundleVersion: "",
@@ -155,7 +155,7 @@ final class RequestContextTests: XCTestCase {
 
     func testApplyTo_localeRegionCodeIsNotDefined_headerShouldNotBeSet() throws {
         // -- Arrange --
-        var request = URLRequest(url: URL(string: "http://testing.local")!)
+        var request = URLRequest(url: try XCTUnwrap(URL(string: "http://testing.local")))
         let context = RequestContext(
             bundleId: nil,
             bundleVersion: nil,
@@ -175,7 +175,7 @@ final class RequestContextTests: XCTestCase {
 
     func testApplyTo_localeRegionCodeIsDefined_headerShouldBeSet() throws {
         // -- Arrange --
-        var request = URLRequest(url: URL(string: "http://testing.local")!)
+        var request = URLRequest(url: try XCTUnwrap(URL(string: "http://testing.local")))
         let context = RequestContext(
             bundleId: nil,
             bundleVersion: nil,
@@ -197,7 +197,7 @@ final class RequestContextTests: XCTestCase {
 
     func testApplyTo_platformNameShouldBeSetInHeader() throws {
         // -- Arrange --
-        var request = URLRequest(url: URL(string: "http://testing.local")!)
+        var request = URLRequest(url: try XCTUnwrap(URL(string: "http://testing.local")))
         let context = RequestContext(
             bundleId: nil,
             bundleVersion: nil,
@@ -219,7 +219,7 @@ final class RequestContextTests: XCTestCase {
 
     func testApplyTo_platformVersionShouldBeSetInHeader() throws {
         // -- Arrange --
-        var request = URLRequest(url: URL(string: "http://testing.local")!)
+        var request = URLRequest(url: try XCTUnwrap(URL(string: "http://testing.local")))
         let context = RequestContext(
             bundleId: nil,
             bundleVersion: nil,
@@ -241,7 +241,7 @@ final class RequestContextTests: XCTestCase {
 
     func testApplyTo_releaseVersionIsNotDefined_headerShouldNotBeSet() throws {
         // -- Arrange --
-        var request = URLRequest(url: URL(string: "http://testing.local")!)
+        var request = URLRequest(url: try XCTUnwrap(URL(string: "http://testing.local")))
         let context = RequestContext(
             bundleId: nil,
             bundleVersion: nil,
@@ -261,7 +261,7 @@ final class RequestContextTests: XCTestCase {
 
     func testApplyTo_releaseVersionIsDefined_headerShouldBeSet() throws {
         // -- Arrange --
-        var request = URLRequest(url: URL(string: "http://testing.local")!)
+        var request = URLRequest(url: try XCTUnwrap(URL(string: "http://testing.local")))
         let context = RequestContext(
             bundleId: nil,
             bundleVersion: nil,
