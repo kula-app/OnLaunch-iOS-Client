@@ -1,10 +1,10 @@
 profile = ENV.fetch("HOMEBREW_PROFILE", "development")
-profiles = %w[development analyze build test documentation]
+profiles = %w[development lint build test documentation]
 raise "Unknown HOMEBREW_PROFILE: #{profile}" unless profiles.include?(profile)
 
 brew "just"
 
-if %w[development analyze].include?(profile)
+if %w[development lint].include?(profile)
   brew "actionlint"
   brew "dprint"
   brew "jq"

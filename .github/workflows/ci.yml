@@ -17,9 +17,9 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  analyze:
-    name: Analyze
-    uses: ./.github/workflows/analyze.yml
+  lint:
+    name: Lint
+    uses: ./.github/workflows/lint.yml
 
   build:
     name: Build
@@ -39,14 +39,14 @@ jobs:
 
   release:
     name: Release
-    needs: [analyze, build, test, documentation, renovate]
+    needs: [lint, build, test, documentation, renovate]
     uses: ./.github/workflows/publish-release.yml
     permissions:
       contents: write
 
   deploy-github-pages:
     name: Deploy to GitHub Pages
-    needs: [analyze, build, test, documentation, renovate, release]
+    needs: [lint, build, test, documentation, renovate, release]
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -72,15 +72,15 @@ jobs:
         if: failure()
         uses: philprime/diagnostics-action@v0.0.3
 
-  analyze-required-check:
-    name: Analyze
-    needs: [analyze]
+  lint-required-check:
+    name: Lint
+    needs: [lint]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Require successful analyze
-        if: needs.analyze.result != 'success'
+      - name: Require successful lint
+        if: needs.lint.result != 'success'
         run: exit 1
 
       - name: Run CI diagnostics

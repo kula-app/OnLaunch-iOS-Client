@@ -75,7 +75,7 @@ jobs:
         with:
           name: ${{ matrix.name }}
           path: |
-            DerivedData/xcodebuild.log
+            DerivedData/test-sdk.log
             DerivedData/Logs/Test/*.xcresult
           retention-days: 7
 
