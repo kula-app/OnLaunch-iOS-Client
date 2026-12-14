@@ -19,3 +19,15 @@ jobs:
           args: --failOnErrors --no-publish-check
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  danger-required-check:
+    name: Danger Swift - Required Check
+    needs: [job-danger]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check for failures
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: |
+          echo "One of the Danger Swift jobs has failed or was cancelled."
+          exit 1

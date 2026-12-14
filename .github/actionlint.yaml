@@ -1,3 +1,8 @@
+# Actionlint does not yet recognize GitHub's hosted Xcode 27 image.
+self-hosted-runner:
+  labels:
+    - xcode-27
+
 paths:
   .github/workflows/publish-release.yml:
     ignore:
