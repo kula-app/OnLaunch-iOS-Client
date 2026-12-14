@@ -36,9 +36,6 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
-        with:
-          # Set the fetch-depth > 1 or set to 0 for codecov upload detection
-          fetch-depth: 2
 
       - name: Install build tools
         run: brew install just xcbeautify
@@ -60,25 +57,6 @@ jobs:
         with:
           name: Result ${{ matrix.os }}.xcresult
           path: DerivedData/Logs/Test/*.xcresult
-
-      - name: Generate code coverage reports
-        run: |
-          mkdir -p coverage
-          PROFDATA_PATH="$(pwd)/$(find DerivedData -name "*.profdata")"
-          echo "Detected profdata at path: $PROFDATA_PATH"
-          xcrun llvm-cov export \
-            "$(pwd)/DerivedData/Build/Products/Debug-iphonesimulator/OnLaunchTests.xctest/OnLaunchTests" \
-            --instr-profile "$PROFDATA_PATH" \
-            --format="lcov" > coverage/coverage.lcov
-
-      - name: Upload code coverage to Codecov
-        uses: codecov/codecov-action@v5
-        with:
-          token: ${{ secrets.CODECOV_TOKEN }}
-          files: ./coverage/coverage.lcov
-          name: codecov-umbrella
-          flags: unittests
-          fail_ci_if_error: true
 
   build-test-required-check:
     name: Build & Test - Required Check
