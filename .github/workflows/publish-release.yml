@@ -18,10 +18,15 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  verify-build-test:
-    name: Verify build and tests
+  verify-build:
+    name: Verify Release builds
     if: github.event_name != 'pull_request'
-    uses: ./.github/workflows/build-test.yml
+    uses: ./.github/workflows/build.yml
+
+  verify-test:
+    name: Verify Debug tests
+    if: github.event_name != 'pull_request'
+    uses: ./.github/workflows/test.yml
 
   verify-analysis:
     name: Verify repository checks
@@ -40,7 +45,8 @@ jobs:
 
   release:
     needs: [
-      verify-build-test,
+      verify-build,
+      verify-test,
       verify-analysis,
       verify-documentation,
       verify-renovate,
@@ -49,7 +55,8 @@ jobs:
       !cancelled() &&
       (github.event_name != 'pull_request' || !github.event.pull_request.draft) &&
       (github.event_name == 'pull_request' ||
-        (needs.verify-build-test.result == 'success' &&
+        (needs.verify-build.result == 'success' &&
+         needs.verify-test.result == 'success' &&
          needs.verify-analysis.result == 'success' &&
          needs.verify-documentation.result == 'success' &&
          needs.verify-renovate.result == 'success'))
