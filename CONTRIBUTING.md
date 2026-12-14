@@ -65,7 +65,13 @@ just example Example-UIKit -configuration Release
 
 Keep API contracts in source comments and organize related symbols in the catalog's Topics sections. DocC catalog Markdown is excluded from dprint to preserve double-backtick symbol links.
 
-The documentation workflow validates pull requests and publishes version tags matching `*.*.*` to GitHub Pages. Configure the repository's Pages source as **GitHub Actions** and allow version tags to deploy to the `github-pages` environment.
+The documentation workflow validates pull requests. The release workflow publishes documentation for version tags matching `*.*.*` only after all release verification and release creation succeed. Configure the repository's Pages source as **GitHub Actions** and allow version tags to deploy to the `github-pages` environment.
+
+## Releases
+
+The release workflow verifies builds, tests, sanitizers, repository hooks, documentation, and Renovate configuration through reusable workflows at the triggering commit. Publishing requires every verification workflow to succeed. Main updates produce rolling development releases, and version tags produce stable releases. Pull requests validate release notes without publishing. Manual runs publish only from main or a tag.
+
+Documentation deployment consumes the artifact from that same verified workflow run. Standalone pull request checks retain their required-check names and run for stacked branches as well as main.
 
 ## Run checks
 
