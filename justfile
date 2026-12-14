@@ -18,13 +18,13 @@ docs hosting-base-path="" *args:
     #!/usr/bin/env bash
     set -euo pipefail
     sdk_path="$(xcrun --sdk iphonesimulator --show-sdk-path)"
-    swift package --scratch-path .build/documentation-build --sdk "$sdk_path" --triple "$(uname -m)-apple-ios15.0-simulator" dump-symbol-graph --minimum-access-level public --emit-extension-block-symbols
-    # Give this catalog only the SDK's graphs, including extensions on system types.
+    target_triple="$(uname -m)-apple-ios15.0-simulator"
+    swift build --build-system native --scratch-path .build/documentation-build --sdk "$sdk_path" --triple "$target_triple" --target OnLaunch
+    binary_dir="$(swift build --build-system native --scratch-path .build/documentation-build --sdk "$sdk_path" --triple "$target_triple" --show-bin-path)"
+    # Extract only the SDK; SwiftPM's package-wide command also visits unbuilt test runners.
     symbol_graph_dir="$(mktemp -d)"
     trap 'rm -rf "$symbol_graph_dir"' EXIT
-    shopt -s nullglob
-    symbol_graphs=(.build/documentation-build/out/symbolgraph/OnLaunch.symbols.json .build/documentation-build/out/symbolgraph/OnLaunch@*.symbols.json)
-    cp "${symbol_graphs[@]}" "$symbol_graph_dir/"
+    xcrun swift-symbolgraph-extract -module-name OnLaunch -target "$target_triple" -sdk "$sdk_path" -I "$binary_dir/Modules" -minimum-access-level public -emit-extension-block-symbols -output-dir "$symbol_graph_dir"
     xcrun docc convert Sources/OnLaunch/OnLaunch.docc --additional-symbol-graph-dir "$symbol_graph_dir" --fallback-display-name OnLaunch --fallback-bundle-identifier OnLaunch --fallback-default-module-kind Library --warnings-as-errors --transform-for-static-hosting --hosting-base-path "$1" --output-path .build/documentation "${@:2}"
     # DocC keeps module pages under /documentation; the site root is only an entry point.
     printf '%s\n' '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=./documentation/onlaunch/"><title>OnLaunch Documentation</title></head><body><a href="./documentation/onlaunch/">OnLaunch Documentation</a></body></html>' > .build/documentation/index.html
