@@ -5,6 +5,8 @@ on:
     branches:
       - main
   pull_request:
+  workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
@@ -15,13 +17,14 @@ concurrency:
 
 jobs:
   build-test-iOS:
-    name: Build & Test - ${{ matrix.os }}
-    runs-on: ${{ matrix.runs-on }}
+    name: Build & Test - ${{ matrix.platform.os }} - ${{ matrix.configuration }}
+    runs-on: ${{ matrix.platform.runs-on }}
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        include:
+        configuration: [Debug, Release]
+        platform:
           - os: "iOS 26"
             runs-on: macos-26
             destination: "OS=26.2,name=iPhone 17 Pro"
@@ -40,20 +43,25 @@ jobs:
 
       - name: Build & test package for iOS
         env:
-          DESTINATION: ${{ matrix.destination }}
-        run: just test
+          DESTINATION: ${{ matrix.platform.destination }}
+          CONFIGURATION: ${{ matrix.configuration }}
+        run: just test -configuration "$CONFIGURATION"
 
       - name: Build example for UIKit
-        run: just example Example-UIKit
+        env:
+          CONFIGURATION: ${{ matrix.configuration }}
+        run: just example Example-UIKit -configuration "$CONFIGURATION"
 
       - name: Build example for SwiftUI
-        run: just example Example-SwiftUI
+        env:
+          CONFIGURATION: ${{ matrix.configuration }}
+        run: just example Example-SwiftUI -configuration "$CONFIGURATION"
 
       - name: Upload result files on failure
         uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: Result ${{ matrix.os }}.xcresult
+          name: Result ${{ matrix.platform.os }} - ${{ matrix.configuration }}.xcresult
           path: DerivedData/Logs/Test/*.xcresult
 
   build-test-required-check:
@@ -62,8 +70,8 @@ jobs:
     if: always()
     runs-on: ubuntu-latest
     steps:
-      - name: Check for failures
-        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+      - name: Require successful verification
+        if: needs.build-test-iOS.result != 'success'
         run: |
-          echo "One of the Build & Test jobs has failed or was cancelled."
+          echo "Build & Test must succeed before this check can pass."
           exit 1

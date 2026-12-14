@@ -9,7 +9,7 @@ setup:
     brew bundle
     swift package resolve
 
-# Build the SDK for the iOS Simulator. Pass Xcode arguments such as -configuration Release.
+# Build the SDK for the iOS Simulator with warnings as errors. Pass -configuration Release to verify optimized builds.
 build *args:
     just _xcode -workspace . -scheme OnLaunch-iOS-Client -destination 'generic/platform=iOS Simulator' build "$@"
 
@@ -68,4 +68,4 @@ analyze: lint format-check
 _xcode +args:
     #!/usr/bin/env bash
     set -euo pipefail
-    env NSUnbufferedIO=YES xcodebuild -sdk iphonesimulator -derivedDataPath DerivedData CODE_SIGNING_ALLOWED=NO "$@" 2>&1 | xcbeautify --preserve-unbeautified
+    env NSUnbufferedIO=YES xcodebuild -sdk iphonesimulator -derivedDataPath DerivedData CODE_SIGNING_ALLOWED=NO SWIFT_TREAT_WARNINGS_AS_ERRORS=YES GCC_TREAT_WARNINGS_AS_ERRORS=YES "$@" 2>&1 | xcbeautify --preserve-unbeautified
