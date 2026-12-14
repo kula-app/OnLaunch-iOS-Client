@@ -2,4 +2,5 @@ brew "actionlint"
 brew "dprint"
 brew "jq"
 brew "just"
+brew "pre-commit"
 brew "swiftlint" if OS.mac?
