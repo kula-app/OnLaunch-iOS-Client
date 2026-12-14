@@ -58,8 +58,7 @@ jobs:
         run: just build-example-ios -configuration Release
 
       - name: Analyze SDK imports and declarations
-        if: matrix.xcode-version == '26'
-        run: just analyze
+        run: just analyze-ios
 
       - name: Upload logs and test results
         if: failure() || cancelled()
@@ -69,7 +68,7 @@ jobs:
           path: |
             DerivedData/*.log
             DerivedData/Logs/Test/*.xcresult
-            .build/compiler-analysis.log
+            .build/compiler-analysis-ios.log
           retention-days: 7
 
       - name: Run CI diagnostics
@@ -107,6 +106,9 @@ jobs:
       - name: Build examples
         run: just build-example-macos -configuration Release
 
+      - name: Analyze SDK imports and declarations
+        run: just analyze-macos
+
       - name: Upload logs and test results
         if: failure() || cancelled()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -115,6 +117,7 @@ jobs:
           path: |
             DerivedData/*.log
             DerivedData/Logs/Test/*.xcresult
+            .build/compiler-analysis-macos.log
           retention-days: 7
 
       - name: Run CI diagnostics
@@ -171,6 +174,9 @@ jobs:
       - name: Build examples
         run: just build-example-tvos -configuration Release
 
+      - name: Analyze SDK imports and declarations
+        run: just analyze-tvos
+
       - name: Upload logs and test results
         if: failure() || cancelled()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -179,6 +185,7 @@ jobs:
           path: |
             DerivedData/*.log
             DerivedData/Logs/Test/*.xcresult
+            .build/compiler-analysis-tvos.log
           retention-days: 7
 
       - name: Run CI diagnostics

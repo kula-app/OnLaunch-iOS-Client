@@ -153,14 +153,35 @@ lint:
     swift format lint --configuration .swift-format.json --recursive --parallel --strict Sources Tests Package.swift Examples
     dprint check
 
-# Check unused declarations and imports using a fresh SDK compiler log (macOS).
+# Check unused declarations and imports for all platforms (requires macOS).
 analyze:
+    just analyze-ios
+    just analyze-macos
+    just analyze-tvos
+
+# Analyze the iOS SDK using a fresh compiler log.
+analyze-ios:
+    just _analyze ios
+
+# Analyze the macOS SDK using a fresh compiler log.
+analyze-macos:
+    just _analyze macos
+
+# Analyze the tvOS SDK using a fresh compiler log.
+analyze-tvos:
+    just _analyze tvos
+
+# Build and analyze one platform in isolation.
+[private]
+_analyze platform:
     #!/usr/bin/env bash
     set -euo pipefail
+    platform="$1"
+    log_path="$PWD/.build/compiler-analysis-$platform.log"
     build_dir="$(mktemp -d)"
     trap 'rm -rf "$build_dir"' EXIT
-    DERIVED_DATA_PATH="$build_dir" XCODEBUILD_LOG_PATH="$PWD/.build/compiler-analysis.log" just build-ios -configuration Debug SWIFT_COMPILATION_MODE=singlefile
-    swiftlint analyze --strict --config .swiftlint.yml --compiler-log-path .build/compiler-analysis.log
+    DERIVED_DATA_PATH="$build_dir" XCODEBUILD_LOG_PATH="$log_path" just "build-$platform" -configuration Debug SWIFT_COMPILATION_MODE=singlefile
+    swiftlint analyze --strict --config .swiftlint.yml --compiler-log-path "$log_path"
 
 # Use the same build output and log formatting locally and in CI.
 [private]
