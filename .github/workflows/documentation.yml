@@ -39,7 +39,7 @@ jobs:
 
       - name: Run CI diagnostics
         if: failure()
-        uses: philprime/diagnostics-action@v0.0.3
+        uses: philprime/diagnostics-action@af83b384f4aa898a9000ef8d580f11744208bd86 # v0.0.3
 
   deploy-github-pages:
     name: Deploy to GitHub Pages
@@ -63,7 +63,7 @@ jobs:
 
       - name: Run CI diagnostics
         if: failure()
-        uses: philprime/diagnostics-action@v0.0.3
+        uses: philprime/diagnostics-action@af83b384f4aa898a9000ef8d580f11744208bd86 # v0.0.3
 
   documentation-required-check:
     name: Documentation - Required Check
@@ -79,4 +79,4 @@ jobs:
 
       - name: Run CI diagnostics
         if: failure()
-        uses: philprime/diagnostics-action@v0.0.3
+        uses: philprime/diagnostics-action@af83b384f4aa898a9000ef8d580f11744208bd86 # v0.0.3

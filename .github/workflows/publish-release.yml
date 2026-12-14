@@ -119,7 +119,7 @@ jobs:
 
       - name: Run CI diagnostics
         if: failure()
-        uses: philprime/diagnostics-action@v0.0.3
+        uses: philprime/diagnostics-action@af83b384f4aa898a9000ef8d580f11744208bd86 # v0.0.3
 
   release-required-check:
     name: Release - Required Check
@@ -133,4 +133,4 @@ jobs:
 
       - name: Run CI diagnostics
         if: failure()
-        uses: philprime/diagnostics-action@v0.0.3
+        uses: philprime/diagnostics-action@af83b384f4aa898a9000ef8d580f11744208bd86 # v0.0.3
