@@ -29,3 +29,7 @@ jobs:
 
       - name: Analyze
         run: just analyze
+
+      - name: Run CI diagnostics
+        if: failure()
+        uses: philprime/diagnostics-action@v0.0.3

@@ -18,6 +18,10 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Run CI diagnostics
+        if: failure()
+        uses: philprime/diagnostics-action@v0.0.3
+
   danger-required-check:
     name: Danger Swift - Required Check
     needs: [job-danger]
@@ -29,3 +33,7 @@ jobs:
         run: |
           echo "One of the Danger Swift jobs has failed or was cancelled."
           exit 1
+
+      - name: Run CI diagnostics
+        if: failure()
+        uses: philprime/diagnostics-action@v0.0.3
