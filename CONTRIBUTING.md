@@ -27,35 +27,45 @@ pre-commit install
 
 Run commands from the repository root. `just` lists the available recipes.
 
-| Command                          | Purpose                                                             |
-| -------------------------------- | ------------------------------------------------------------------- |
-| `just build`                     | Build the SDK for the iOS Simulator.                                |
-| `just docs`                      | Generate the static DocC site.                                      |
-| `just test`                      | Build and test the SDK with code coverage.                          |
-| `just build-example iOS-SwiftUI` | Build the SwiftUI example.                                          |
-| `just build-example iOS-UIKit`   | Build the UIKit example.                                            |
-| `just format`                    | Apply Swift and dprint formatting.                                  |
-| `just lint`                      | Run SwiftLint, actionlint, and formatting checks on Linux or macOS. |
-| `just analyze`                   | Build the SDK and check unused imports and declarations on macOS.   |
+| Command                            | Purpose                                                             |
+| ---------------------------------- | ------------------------------------------------------------------- |
+| `just build`                       | Build the SDK for iOS Simulator and macOS.                          |
+| `just build-ios`                   | Build the SDK for iOS Simulator.                                    |
+| `just build-macos`                 | Build the SDK for macOS.                                            |
+| `just docs`                        | Generate the static DocC site.                                      |
+| `just test`                        | Build and test the SDK on iOS and macOS with code coverage.         |
+| `just test-ios`                    | Run iOS SDK tests with code coverage.                               |
+| `just test-macos`                  | Run macOS SDK tests with code coverage.                             |
+| `just build-example-ios-swiftui`   | Build the SwiftUI example.                                          |
+| `just build-example-ios-uikit`     | Build the UIKit example.                                            |
+| `just build-example-macos-swiftui` | Build the macOS SwiftUI example.                                    |
+| `just build-example-macos-appkit`  | Build the macOS AppKit example.                                     |
+| `just build-example-ios`           | Build both iOS examples.                                            |
+| `just build-example-macos`         | Build both macOS examples.                                          |
+| `just format`                      | Apply Swift and dprint formatting.                                  |
+| `just lint`                        | Run SwiftLint, actionlint, and formatting checks on Linux or macOS. |
+| `just analyze`                     | Build the SDK and check unused imports and declarations on macOS.   |
 
-Tests default to the iPhone 17 Pro simulator. Select another installed simulator using `DESTINATION`:
+iOS tests default to the iPhone 17 Pro simulator. Select another installed simulator using `DESTINATION` with `test-ios`, or run `test-macos` for native macOS tests:
 
 ```bash
-DESTINATION='platform=iOS Simulator,name=iPhone 16 Pro' just test
+DESTINATION='platform=iOS Simulator,name=iPhone 16 Pro' just test-ios
+just test-macos
 ```
 
 Build, test, and example recipes treat Swift and C-family compiler warnings as errors and forward additional arguments to Xcode. Build output and test results are written to `DerivedData`, matching CI.
 
-CI runs static checks on Linux through `lint.yml` and SDK tests in Debug across the configured simulator platforms through `test.yml`. A separate `build.yml` lane builds the SDK and both examples in Release without enabling testability and runs compiler-backed analysis of SDK imports and declarations on macOS.
+CI runs static checks on Linux through `lint.yml`. The `test.yml` workflow has separate iOS and macOS matrix jobs. iOS runs on versions 18, 26, and 27, and macOS runs on the `macos-26` and `xcode-27` runners. Every lane builds its platform's SDK and examples in Release without enabling testability and runs Debug SDK tests with AddressSanitizer. The iOS 26 lane also runs compiler-backed analysis of SDK imports and declarations.
 
-Configure the repository ruleset to require Lint, Build, Test, and documentation checks before merging, together with code-owner approval and dismissal of stale approvals. Changes to checks, test coverage, and lint or formatter suppressions require human review. Keep exceptions narrowly scoped and explain their rationale.
+Configure the repository ruleset to require Lint, all iOS and macOS build-and-test lanes, and documentation checks before merging, together with code-owner approval and dismissal of stale approvals. Changes to checks, test coverage, and lint or formatter suppressions require human review. Keep exceptions narrowly scoped and explain their rationale.
 
 Test recipes explicitly enable testability for `@testable` imports. Verify production compilation locally when changing compiler settings or configuration-sensitive behavior:
 
 ```bash
 just build -configuration Release
-just build-example iOS-SwiftUI -configuration Release
-just build-example iOS-UIKit -configuration Release
+just build-example-ios-swiftui -configuration Release
+just build-example-ios-uikit -configuration Release
+just build-example-macos -configuration Release
 ```
 
 ## Documentation
@@ -76,11 +86,12 @@ just lint
 just analyze
 just test
 just build -configuration Release
-just build-example iOS-SwiftUI -configuration Release
-just build-example iOS-UIKit -configuration Release
+just build-example-ios-swiftui -configuration Release
+just build-example-ios-uikit -configuration Release
+just build-example-macos -configuration Release
 ```
 
-For Swift changes, run `just format` before the final `just lint`. SwiftLint treats warnings as errors even when invoked directly. Compiler-backed analysis uses a fresh SDK build and retains its raw log at `.build/compiler-analysis.log`. SDK builds and tests retain their latest raw logs at `DerivedData/build-sdk.log` and `DerivedData/test-sdk.log`. Example builds use `DerivedData/build-<scheme>.log`.
+For Swift changes, run `just format` before the final `just lint`. SwiftLint treats warnings as errors even when invoked directly. Compiler-backed analysis uses a fresh SDK build and retains its raw log at `.build/compiler-analysis.log`. SDK builds and tests retain their latest raw logs at `DerivedData/build-sdk-ios.log`, `DerivedData/build-sdk-macos.log` and `DerivedData/test-sdk-ios.log`, and `DerivedData/test-sdk-macos.log`. Example builds use `DerivedData/build-<scheme>.log`.
 
 Run `just test --sanitize` for changes affecting memory ownership or unsafe code. It enables AddressSanitizer and accepts the same destination overrides and test filters as `just test`. The test workflow requires this sanitizer lane alongside the Debug test matrix.
 

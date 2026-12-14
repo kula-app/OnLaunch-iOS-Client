@@ -21,17 +21,13 @@ jobs:
     name: Lint
     uses: ./.github/workflows/lint.yml
 
-  build:
-    name: Build
-    uses: ./.github/workflows/build.yml
-
   test:
-    name: Test
+    name: Build and Test
     uses: ./.github/workflows/test.yml
 
   release:
     name: Release
-    needs: [lint, build, test]
+    needs: [lint, test]
     uses: ./.github/workflows/publish-release.yml
     permissions:
       contents: write
