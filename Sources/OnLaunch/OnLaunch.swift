@@ -3,6 +3,7 @@ import OSLog
 import SwiftUI
 import UIKit
 
+/// Fetches launch messages and coordinates their presentation in the configured host interface.
 @MainActor
 public class OnLaunch: NSObject {
     // MARK: - Types

@@ -1,6 +1,8 @@
 import SwiftUI
 
+/// Fonts and colors used to present OnLaunch messages and their actions.
 public struct Theme: Sendable {
+    /// Typography and text color for message titles.
     public struct Title: Sendable {
         /// Font used by the message title
         public var font: Font
@@ -9,6 +11,7 @@ public struct Theme: Sendable {
         public var color: Color
     }
 
+    /// Typography and text color for message bodies.
     public struct Body: Sendable {
         /// Font used by the message body
         public var font: Font
@@ -17,6 +20,7 @@ public struct Theme: Sendable {
         public var color: Color
     }
 
+    /// Typography for message action buttons.
     public struct Action: Sendable {
         /// Font used for the title of the action buttons
         public var font: Font

@@ -59,7 +59,7 @@ just example Example-UIKit -configuration Release
 
 `just docs` builds the DocC catalog in `Sources/OnLaunch/OnLaunch.docc` together with the public symbol graphs for the iOS Simulator. It treats DocC warnings as errors and writes the static site to `.build/documentation`. Pass the hosting base path when publishing beneath a URL path, for example `just docs OnLaunch-iOS-Client`.
 
-Keep API contracts in source comments and organize related symbols in the catalog's Topics sections. DocC catalog Markdown is excluded from dprint to preserve double-backtick symbol links.
+SwiftLint requires documentation on public declarations, including members and initializers. Keep API contracts in source comments and organize related symbols in the catalog's Topics sections. DocC catalog Markdown is excluded from dprint to preserve double-backtick symbol links.
 
 The documentation workflow validates pull requests. The release workflow publishes documentation for version tags matching `*.*.*` only after all release verification and release creation succeed. Configure the repository's Pages source as **GitHub Actions** and allow version tags to deploy to the `github-pages` environment.
 
