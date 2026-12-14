@@ -46,9 +46,9 @@ DESTINATION='platform=iOS Simulator,name=iPhone 16 Pro' just test
 
 Build, test, and example recipes treat Swift and C-family compiler warnings as errors and forward additional arguments to Xcode. Build output and test results are written to `DerivedData`, matching CI.
 
-CI runs static analysis on Linux through `analyze.yml` and SDK tests in Debug across the configured simulator platforms through `test.yml`. A separate `build.yml` lane builds the SDK and both examples in Release without enabling testability and runs compiler-backed analysis of SDK imports and declarations on macOS.
+CI runs static checks on Linux through `lint.yml` and SDK tests in Debug across the configured simulator platforms through `test.yml`. A separate `build.yml` lane builds the SDK and both examples in Release without enabling testability and runs compiler-backed analysis of SDK imports and declarations on macOS.
 
-Configure the repository ruleset to require Analyze, Build, Test, and documentation checks before merging, together with code-owner approval and dismissal of stale approvals. Changes to checks, test coverage, and lint or formatter suppressions require human review. Keep exceptions narrowly scoped and explain their rationale.
+Configure the repository ruleset to require Lint, Build, Test, and documentation checks before merging, together with code-owner approval and dismissal of stale approvals. Changes to checks, test coverage, and lint or formatter suppressions require human review. Keep exceptions narrowly scoped and explain their rationale.
 
 Test recipes explicitly enable testability for `@testable` imports. Verify production compilation locally when changing compiler settings or configuration-sensitive behavior:
 
