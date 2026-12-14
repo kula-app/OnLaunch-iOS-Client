@@ -31,7 +31,7 @@ docs hosting-base-path="" *args:
 
 # Run SDK tests. Override DESTINATION to select an installed simulator.
 test *args:
-    just _xcode -workspace . -scheme OnLaunch-iOS-Client -destination "${DESTINATION:-platform=iOS Simulator,name=iPhone 17 Pro}" -enableCodeCoverage YES build test "$@"
+    just _xcode -workspace . -scheme OnLaunch-iOS-Client -destination "${DESTINATION:-platform=iOS Simulator,name=iPhone 17 Pro}" -enableCodeCoverage YES ENABLE_TESTABILITY=YES build test "$@"
 
 # Build an example, e.g. just example Example-SwiftUI.
 example name *args:
