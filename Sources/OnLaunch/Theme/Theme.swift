@@ -1,7 +1,7 @@
 import SwiftUI
 
-public struct Theme {
-    public struct Title {
+public struct Theme: Sendable {
+    public struct Title: Sendable {
         /// Font used by the message title
         public var font: Font
 
@@ -9,7 +9,7 @@ public struct Theme {
         public var color: Color
     }
 
-    public struct Body {
+    public struct Body: Sendable {
         /// Font used by the message body
         public var font: Font
 
@@ -17,7 +17,7 @@ public struct Theme {
         public var color: Color
     }
 
-    public struct Action {
+    public struct Action: Sendable {
         /// Font used for the title of the action buttons
         public var font: Font
     }
