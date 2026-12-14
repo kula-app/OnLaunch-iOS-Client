@@ -3,8 +3,7 @@ name: Documentation
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
-  push:
-    tags: ["*.*.*"]
+  workflow_call:
   workflow_dispatch:
 
 permissions:
@@ -37,34 +36,12 @@ jobs:
         with:
           path: .build/documentation
 
-  deploy-github-pages:
-    name: Deploy to GitHub Pages
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
-    needs: build
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Configure Pages
-        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
-
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
-
   documentation-required-check:
     name: Documentation - Required Check
-    needs: [build, deploy-github-pages]
+    needs: [build]
     if: always() && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
     runs-on: ubuntu-latest
     steps:
-      - name: Check for failures
-        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
-        run: |
-          echo "One of the Documentation jobs has failed or was cancelled."
-          exit 1
+      - name: Require successful documentation build
+        if: needs.build.result != 'success'
+        run: exit 1
