@@ -33,6 +33,10 @@ docs hosting-base-path="" *args:
 test *args:
     just _xcode -workspace . -scheme OnLaunch-iOS-Client -destination "${DESTINATION:-platform=iOS Simulator,name=iPhone 17 Pro}" -enableCodeCoverage YES ENABLE_TESTABILITY=YES build test "$@"
 
+# Run SDK tests with AddressSanitizer in Debug. Supports the same destination and test filters as test.
+test-sanitize *args:
+    just test -configuration Debug -enableAddressSanitizer YES "$@"
+
 # Build an example, e.g. just example Example-SwiftUI.
 example name *args:
     just _xcode -project Examples/Examples.xcodeproj -scheme "$1" -destination 'generic/platform=iOS Simulator' build "${@:2}"
@@ -62,6 +66,10 @@ lint:
 
 # Run all static quality checks.
 analyze: lint format-check
+
+# Run every repository hook, including file safety checks and static analysis.
+check-hooks:
+    pre-commit run --all-files --show-diff-on-failure
 
 # Use the same build output and log formatting locally and in CI.
 [private]

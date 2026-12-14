@@ -75,7 +75,11 @@ just example Example-SwiftUI
 just example Example-UIKit
 ```
 
-For Swift changes, run `just format` before the final `just analyze`. If a check cannot run locally, say which one and why in your pull request.
+For Swift changes, run `just format` before the final `just analyze`. Run `just check-hooks` to execute all repository hooks, including file-safety checks, private-key detection, formatting, and static analysis. CI runs the same hooks.
+
+Run `just test-sanitize` for changes affecting memory ownership or unsafe code. It runs Debug tests with AddressSanitizer and accepts the same destination overrides and test filters as `just test`. The test workflow requires this sanitizer lane alongside the Debug test matrix.
+
+If a check cannot run locally, say which one and why in your pull request.
 
 ### Issues
 

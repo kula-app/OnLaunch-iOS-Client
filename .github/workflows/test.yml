@@ -34,7 +34,7 @@ jobs:
             destination: "OS=27.0,name=iPhone 18 Pro"
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
 
       - name: Install build tools
         run: brew install just xcbeautify
@@ -45,18 +45,41 @@ jobs:
         run: just test -configuration Debug
 
       - name: Upload result files on failure
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: failure()
         with:
           name: Result Debug ${{ matrix.platform.os }}.xcresult
           path: DerivedData/Logs/Test/*.xcresult
 
+  sanitize:
+    name: AddressSanitizer - iOS 26
+    runs-on: macos-26
+    timeout-minutes: 30
+    env:
+      DESTINATION: "OS=26.2,name=iPhone 17 Pro"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Install build tools
+        run: brew install just xcbeautify
+
+      - name: AddressSanitizer tests
+        run: just test-sanitize
+
+      - name: Upload result files on failure
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: failure()
+        with:
+          name: Result AddressSanitizer.xcresult
+          path: DerivedData/Logs/Test/*.xcresult
+
   test-required-check:
     name: Test
-    needs: [test]
+    needs: [test, sanitize]
     if: always()
     runs-on: ubuntu-latest
     steps:
-      - name: Require successful tests
-        if: needs.test.result != 'success'
+      - name: Require successful tests and sanitizers
+        if: needs.test.result != 'success' || needs.sanitize.result != 'success'
         run: exit 1
