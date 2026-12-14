@@ -41,7 +41,7 @@ example name *args:
 format:
     #!/usr/bin/env bash
     set -euo pipefail
-    paths=(Sources Tests Package.swift Dangerfile.swift)
+    paths=(Sources Tests Package.swift)
     if [[ -d Examples ]]; then paths+=(Examples); fi
     swift format format --configuration .swift-format.json --in-place --recursive --parallel "${paths[@]}"
     dprint fmt
@@ -50,7 +50,7 @@ format:
 format-check:
     #!/usr/bin/env bash
     set -euo pipefail
-    paths=(Sources Tests Package.swift Dangerfile.swift)
+    paths=(Sources Tests Package.swift)
     if [[ -d Examples ]]; then paths+=(Examples); fi
     swift format lint --configuration .swift-format.json --recursive --parallel --strict "${paths[@]}"
     dprint check
