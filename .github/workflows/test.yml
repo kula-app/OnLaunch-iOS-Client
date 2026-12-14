@@ -25,13 +25,16 @@ jobs:
         platform:
           - os: "iOS 26"
             runs-on: macos-26
-            destination: "OS=26.2,name=iPhone 17 Pro"
+            os-version: "26"
+            device: "iPhone 17 Pro"
           - os: "iOS 18"
             runs-on: macos-15
-            destination: "OS=18.6,name=iPhone 16 Pro"
+            os-version: "18"
+            device: "iPhone 16 Pro"
           - os: "iOS 27"
             runs-on: xcode-27
-            destination: "OS=27.0,name=iPhone 18 Pro"
+            os-version: "27"
+            device: "iPhone 18 Pro"
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
@@ -39,9 +42,17 @@ jobs:
       - name: Install build tools
         run: brew install just xcbeautify
 
+      - name: Wait for iOS Simulator
+        id: simulator
+        uses: kula-app/wait-for-services-action/ios-simulator@v1.3.0
+        with:
+          os-version: ${{ matrix.platform.os-version }}
+          device: ${{ matrix.platform.device }}
+          boot: true
+
       - name: Run SDK tests
         env:
-          DESTINATION: ${{ matrix.platform.destination }}
+          DESTINATION: platform=iOS Simulator,id=${{ steps.simulator.outputs.udid }}
         run: just test -configuration Debug
 
       - name: Upload result files on failure
