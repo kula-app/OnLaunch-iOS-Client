@@ -29,5 +29,6 @@
 - Use `DESTINATION` to select an installed simulator when the default is unavailable. Report the destination used.
 - Verify Release configuration with `-configuration Release` when changing compiler settings or configuration-sensitive behavior.
 - Run `just docs` after public API documentation or DocC build changes.
+- Run `just test --sanitize` for memory ownership or unsafe-code changes.
 - For documentation-only or workflow-only changes, run `just analyze-static` and any directly affected command that can run locally.
 - Report the checks run and distinguish failures from checks blocked by missing tools, runtimes, or credentials. Do not claim CI results from local checks.
