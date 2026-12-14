@@ -1,25 +1,13 @@
 name: Release
 
 on:
-  push:
-    tags:
-      - "*.*.*"
-    branches:
-      - main
-  pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
-  workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
 
-concurrency:
-  group: release-${{ github.ref }}
-  cancel-in-progress: false
-
 jobs:
   release:
-    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     name: Create Release
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -116,20 +104,6 @@ jobs:
           body_path: ${{ runner.temp }}/release-notes.md
           draft: false
           prerelease: ${{ steps.metadata.outputs.is_prerelease == 'true' }}
-
-      - name: Run CI diagnostics
-        if: failure()
-        uses: philprime/diagnostics-action@af83b384f4aa898a9000ef8d580f11744208bd86 # v0.0.3
-
-  release-required-check:
-    name: Release - Required Check
-    needs: [release]
-    if: always() && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
-    runs-on: ubuntu-latest
-    steps:
-      - name: Check for failures
-        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
-        run: exit 1
 
       - name: Run CI diagnostics
         if: failure()

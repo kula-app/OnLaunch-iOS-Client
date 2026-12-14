@@ -1,107 +1,68 @@
 name: Test
 
 on:
-  push:
-    branches: [main]
-  pull_request:
   workflow_call:
   workflow_dispatch:
 
 permissions:
   contents: read
 
-concurrency:
-  group: test-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref_name != 'main' }}
-
 jobs:
   test:
-    name: Debug tests - ${{ matrix.platform.os }}
-    runs-on: ${{ matrix.platform.runs-on }}
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.runs-on }}
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        platform:
-          - os: "iOS 26"
-            runs-on: macos-26
-            os-version: "26"
-            device: "iPhone 17 Pro"
-          - os: "iOS 18"
+        include:
+          - name: Test - iOS 18
             runs-on: macos-15
+            xcode-version: "16.4"
             os-version: "18"
-            device: "iPhone 16 Pro"
-          - os: "iOS 27"
+            device: iPhone 16 Pro
+          - name: Test - iOS 26
+            runs-on: macos-26
+            xcode-version: "26"
+            os-version: "26"
+            device: iPhone 17 Pro
+          - name: Test - iOS 27
             runs-on: xcode-27
+            xcode-version: "27"
             os-version: "27"
-            device: "iPhone 18 Pro"
+            device: iPhone 18 Pro
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
 
-      - name: Install build tools
-        run: brew install just xcbeautify
+      - name: Set up test tools
+        uses: ./.github/actions/setup-tools
+        with:
+          profile: test
+          xcode-version: ${{ matrix.xcode-version }}
 
       - name: Wait for iOS Simulator
         id: simulator
         uses: kula-app/wait-for-services-action/ios-simulator@6a5f1c7cacaddc8f9c83de8693811f908d71902d # v1.3.0
         with:
-          os-version: ${{ matrix.platform.os-version }}
-          device: ${{ matrix.platform.device }}
+          os-version: ${{ matrix.os-version }}
+          device: ${{ matrix.device }}
           boot: true
 
       - name: Run SDK tests
         env:
           DESTINATION: platform=iOS Simulator,id=${{ steps.simulator.outputs.udid }}
-        run: just test -configuration Debug
+        run: just test --sanitize -configuration Debug
 
-      - name: Upload result files on failure
+      - name: Upload test logs and results
+        if: failure() || cancelled()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        if: failure()
         with:
-          name: Result Debug ${{ matrix.platform.os }}.xcresult
-          path: DerivedData/Logs/Test/*.xcresult
-
-      - name: Run CI diagnostics
-        if: failure()
-        uses: philprime/diagnostics-action@af83b384f4aa898a9000ef8d580f11744208bd86 # v0.0.3
-
-  sanitize:
-    name: AddressSanitizer - iOS 26
-    runs-on: macos-26
-    timeout-minutes: 30
-    env:
-      DESTINATION: "OS=26.2,name=iPhone 17 Pro"
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-
-      - name: Install build tools
-        run: brew install just xcbeautify
-
-      - name: AddressSanitizer tests
-        run: just test --sanitize
-
-      - name: Upload result files on failure
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        if: failure()
-        with:
-          name: Result AddressSanitizer.xcresult
-          path: DerivedData/Logs/Test/*.xcresult
-
-      - name: Run CI diagnostics
-        if: failure()
-        uses: philprime/diagnostics-action@af83b384f4aa898a9000ef8d580f11744208bd86 # v0.0.3
-
-  test-required-check:
-    name: Test
-    needs: [test, sanitize]
-    if: always()
-    runs-on: ubuntu-latest
-    steps:
-      - name: Require successful tests and sanitizers
-        if: needs.test.result != 'success' || needs.sanitize.result != 'success'
-        run: exit 1
+          name: ${{ matrix.name }}
+          path: |
+            DerivedData/test-sdk.log
+            DerivedData/Logs/Test/*.xcresult
+          retention-days: 7
 
       - name: Run CI diagnostics
         if: failure()
