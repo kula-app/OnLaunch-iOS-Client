@@ -20,7 +20,7 @@ jobs:
       - name: Set up lint tools
         uses: ./.github/actions/setup-tools
         with:
-          tools: lint
+          profile: lint
 
       - name: Lint
         run: just lint

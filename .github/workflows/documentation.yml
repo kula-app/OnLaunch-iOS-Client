@@ -19,7 +19,7 @@ jobs:
       - name: Set up documentation tools
         uses: ./.github/actions/setup-tools
         with:
-          tools: documentation
+          profile: documentation
           xcode-version: "26"
 
       - name: Generate documentation

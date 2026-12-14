@@ -47,7 +47,7 @@ jobs:
       - name: Set up test tools
         uses: ./.github/actions/setup-tools
         with:
-          tools: test
+          profile: test
           xcode-version: ${{ matrix.xcode-version }}
 
       - name: Wait for iOS Simulator

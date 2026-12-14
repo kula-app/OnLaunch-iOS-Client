@@ -19,7 +19,7 @@ jobs:
       - name: Set up build tools
         uses: ./.github/actions/setup-tools
         with:
-          tools: build
+          profile: build
           xcode-version: "26"
 
       - name: Build SDK
