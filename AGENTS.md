@@ -1,0 +1,31 @@
+# Agent Instructions
+
+## Workflow
+
+- Read [CONTRIBUTING.md](CONTRIBUTING.md) for environment setup, development commands, and documentation publishing.
+- Use the repository's Just recipes rather than reconstructing their underlying commands.
+- For behavior changes and bug fixes, add a focused failing test before changing production code.
+- Keep SDK, example, and infrastructure changes scoped to the requested task. Avoid unrelated refactoring.
+- Preserve the SDK's declared deployment target when changing build or verification settings.
+- Keep public API contracts in source comments and conceptual documentation in the DocC catalog. Preserve DocC double-backtick symbol links.
+- Do not edit generated output in `.build/` or `DerivedData/`.
+
+## Verification
+
+- Run the narrowest relevant check first. Forward Xcode test filters through `just test`, for example `just test -only-testing:OnLaunchTests/SomeTestClass` with an existing test class.
+- After Swift edits, run `just format` before the final `just analyze`.
+- Before handing back SDK or build changes, run:
+
+  ```bash
+  just test
+  just analyze
+  just build
+  just example Example-SwiftUI
+  just example Example-UIKit
+  ```
+
+- Use `DESTINATION` to select an installed simulator when the default is unavailable. Report the destination used.
+- Verify Release configuration with `-configuration Release` when changing compiler settings or configuration-sensitive behavior.
+- Run `just docs` after public API documentation or DocC build changes.
+- For documentation-only or workflow-only changes, run `just analyze` and any directly affected command that can run locally.
+- Report the checks run and distinguish failures from checks blocked by missing tools, runtimes, or credentials. Do not claim CI results from local checks.
