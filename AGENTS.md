@@ -9,7 +9,6 @@
 - Preserve the SDK's declared deployment target when changing build or verification settings.
 - Keep public API contracts in source comments and conceptual documentation in the DocC catalog. Preserve DocC double-backtick symbol links.
 - Do not edit generated output in `.build/` or `DerivedData/`.
-- Leave commits, pushes, and pull request creation to the user unless explicitly requested.
 
 ## Verification
 
