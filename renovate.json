@@ -1,6 +1,64 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "automerge": false,
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "dprint plugins published from the dprint organization",
+      "managerFilePatterns": [
+        "/^dprint\\.json$/"
+      ],
+      "matchStrings": [
+        "https://plugins\\.dprint\\.dev/(?<depName>json|markdown|toml)-(?<currentValue>\\d+\\.\\d+\\.\\d+)\\.wasm"
+      ],
+      "packageNameTemplate": "dprint/dprint-plugin-{{depName}}",
+      "datasourceTemplate": "github-releases"
+    },
+    {
+      "customType": "regex",
+      "description": "dprint YAML plugin",
+      "managerFilePatterns": [
+        "/^dprint\\.json$/"
+      ],
+      "matchStrings": [
+        "https://plugins\\.dprint\\.dev/g-plane/pretty_yaml-(?<currentValue>v\\d+\\.\\d+\\.\\d+)\\.wasm"
+      ],
+      "depNameTemplate": "g-plane/pretty_yaml",
+      "datasourceTemplate": "github-releases"
+    }
+  ],
+  "enabledManagers": [
+    "custom.regex",
+    "github-actions",
+    "pre-commit",
+    "swift"
+  ],
   "extends": [
-    "config:recommended"
-  ]
+    "config:recommended",
+    "helpers:pinGitHubActionDigests",
+    ":semanticCommitTypeAll(chore)"
+  ],
+  "keepUpdatedLabel": "renovate:keep-updated",
+  "major": {
+    "dependencyDashboardApproval": true
+  },
+  "packageRules": [
+    {
+      "description": "Runner versions are maintained with the supported Xcode and simulator test matrix",
+      "enabled": false,
+      "matchDatasources": [
+        "github-runners"
+      ]
+    }
+  ],
+  "pre-commit": {
+    "enabled": true
+  },
+  "rebaseLabel": "renovate:rebase",
+  "schedule": [
+    "* 4 * * 3"
+  ],
+  "semanticCommits": "enabled",
+  "stopUpdatingLabel": "renovate:disabled",
+  "timezone": "Europe/Vienna"
 }
