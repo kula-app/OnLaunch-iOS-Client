@@ -43,7 +43,16 @@ Tests default to the iPhone 17 Pro simulator. Select another installed simulator
 DESTINATION='platform=iOS Simulator,name=iPhone 16 Pro' just test
 ```
 
-Build and test recipes forward additional arguments to Xcode, for example `just build -configuration Release`. Build output and test results are written to `DerivedData`, matching CI.
+Build, test, and example recipes treat Swift and C-family compiler warnings as errors and forward additional arguments to Xcode. Build output and test results are written to `DerivedData`, matching CI.
+
+CI tests the SDK and builds both examples in Debug and Release on each configured simulator platform. Verify Release locally when changing compiler settings or configuration-sensitive behavior:
+
+```bash
+just test -configuration Release
+just build -configuration Release
+just example Example-SwiftUI -configuration Release
+just example Example-UIKit -configuration Release
+```
 
 ## Documentation
 
