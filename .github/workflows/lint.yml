@@ -1,4 +1,4 @@
-name: Analyze
+name: Lint
 
 on:
   push:

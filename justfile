@@ -90,10 +90,6 @@ analyze-compiler:
     DERIVED_DATA_PATH="$build_dir" XCODEBUILD_LOG_PATH="$PWD/.build/compiler-analysis.log" just build -configuration Debug SWIFT_COMPILATION_MODE=singlefile
     swiftlint analyze --strict --config .swiftlint.yml --compiler-log-path .build/compiler-analysis.log
 
-# Run every repository hook, including file safety checks and static analysis.
-check-hooks:
-    pre-commit run --all-files --show-diff-on-failure
-
 # Use the same build output and log formatting locally and in CI.
 [private]
 _xcode +args:
