@@ -13,8 +13,10 @@ struct MessageView: View {
     let options: OnLaunch.Options
     let completionHandler: () -> Void
 
-    #if !os(tvOS)
+    #if !os(tvOS) && !os(visionOS)
         @State private var presentedLinkUrl: URL?
+    #endif
+    #if !os(tvOS)
         @State private var shareSheetItems: [Any] = []
     #endif
 
@@ -85,7 +87,8 @@ struct MessageView: View {
                 dismiss()
                 completionHandler()
             }
-        #else
+        #endif
+        #if !os(tvOS) && !os(visionOS)
             .sheet(item: $presentedLinkUrl) { url in
                 #if os(macOS)
                     BrowserView(url: url)
@@ -93,6 +96,8 @@ struct MessageView: View {
                     SafariView(url: url)
                 #endif
             }
+        #endif
+        #if !os(tvOS)
             .shareSheet(items: $shareSheetItems)
         #endif
     }
@@ -133,7 +138,15 @@ struct MessageView: View {
                 #else
                     switch link.target ?? .inAppBrowser {
                     case .inAppBrowser:
-                        presentedLinkUrl = link.url
+                        #if os(visionOS)
+                            openURL(link.url) { success in
+                                if !success {
+                                    assertionFailure("Failed to open URL in system browser: \(link.url)")
+                                }
+                            }
+                        #else
+                            presentedLinkUrl = link.url
+                        #endif
                     case .shareSheet:
                         shareSheetItems = [link.url]
                     case .systemBrowser:

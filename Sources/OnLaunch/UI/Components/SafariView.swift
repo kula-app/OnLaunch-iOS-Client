@@ -1,4 +1,4 @@
-#if !os(macOS) && !os(tvOS)
+#if os(iOS)
     import SafariServices
     import SwiftUI
 

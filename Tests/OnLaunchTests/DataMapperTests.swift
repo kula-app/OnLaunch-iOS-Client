@@ -3,6 +3,26 @@ import XCTest
 @testable import OnLaunch
 
 final class DataMapperTests: XCTestCase {
+    #if os(visionOS)
+        func testBrowserLinksUseTheSystemBrowserOnVisionOS() throws {
+            for target in ["IN_APP_BROWSER", "SYSTEM_BROWSER", nil] {
+                let link = ApiActionLinkDto(
+                    link: "https://example.com",
+                    target: target.flatMap { ApiActionLinkDto.Target(rawValue: $0) }
+                )
+                let dto = ApiActionDto(actionType: .link, title: "Website", link: link)
+
+                let action = DataMapper.mapActionDto(dto)
+
+                guard case .link(let link) = action?.kind else {
+                    return XCTFail("Expected browser links to remain available")
+                }
+                XCTAssertEqual(link.url.absoluteString, "https://example.com")
+                XCTAssertEqual(link.target, .systemBrowser)
+            }
+        }
+    #endif
+
     func testMessageKeepsOnlyActionsSupportedByThePlatform() throws {
         let data = Data(
             """
