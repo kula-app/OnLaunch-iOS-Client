@@ -1,0 +1,34 @@
+name: Set up CI tools
+description: Selects Xcode and installs the tools required by a CI job.
+
+inputs:
+  profile:
+    description: Brewfile tool profile (lint, build, test, or documentation).
+    required: true
+  xcode-version:
+    description: Installed Xcode version to select for macOS jobs.
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - name: Select Xcode
+      if: runner.os == 'macOS' && inputs.xcode-version != ''
+      uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1
+      with:
+        xcode-version: ${{ inputs.xcode-version }}
+
+    - name: Install tools
+      shell: bash
+      env:
+        HOMEBREW_PROFILE: ${{ inputs.profile }}
+      run: |
+        if [[ "$RUNNER_OS" == Linux ]]; then
+          eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+          echo "/home/linuxbrew/.linuxbrew/bin" >> "$GITHUB_PATH"
+        fi
+        brew bundle
+
+    - name: Set up SwiftLint
+      if: inputs.profile == 'lint' || inputs.profile == 'build'
+      uses: ./.github/actions/setup-swiftlint

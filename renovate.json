@@ -4,6 +4,18 @@
   "customManagers": [
     {
       "customType": "regex",
+      "description": "SwiftLint release downloaded by CI",
+      "managerFilePatterns": [
+        "/^\\.swiftlint-version$/"
+      ],
+      "matchStrings": [
+        "^(?<currentValue>\\d+\\.\\d+\\.\\d+)\\s*$"
+      ],
+      "depNameTemplate": "realm/SwiftLint",
+      "datasourceTemplate": "github-releases"
+    },
+    {
+      "customType": "regex",
       "description": "dprint plugins published from the dprint organization",
       "managerFilePatterns": [
         "/^dprint\\.json$/"

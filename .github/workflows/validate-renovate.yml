@@ -12,11 +12,10 @@ permissions:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   validate:
-    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     name: Validate Renovate
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -32,4 +31,4 @@ jobs:
 
       - name: Run CI diagnostics
         if: failure()
-        uses: philprime/diagnostics-action@v0.0.3
+        uses: philprime/diagnostics-action@af83b384f4aa898a9000ef8d580f11744208bd86 # v0.0.3
