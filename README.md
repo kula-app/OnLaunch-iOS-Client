@@ -4,25 +4,32 @@
 
 <p align="center">
   <a href="https://github.com/kula-app/OnLaunch-iOS-Client/releases">
-    <img src="https://img.shields.io/github/release/kula-app/onlaunch-ios-client.svg"/>
+    <img src="https://img.shields.io/github/release/kula-app/onlaunch-ios-client.svg" />
   </a>
   <a href="https://swiftpackageindex.com/kula-app/OnLaunch-iOS-Client">
-    <img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2Fkula-app%2FOnLaunch-iOS-Client%2Fbadge%3Ftype%3Dswift-versions" alt="Swift Versions" />
+    <img
+      src="https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2Fkula-app%2FOnLaunch-iOS-Client%2Fbadge%3Ftype%3Dswift-versions"
+      alt="Swift Versions"
+    />
   </a>
   <a href="https://github.com/kula-app/OnLaunch-iOS-Client/blob/master/LICENSE">
-    <img src="https://img.shields.io/github/license/kula-app/OnLaunch-iOS-Client.svg"/>
+    <img src="https://img.shields.io/github/license/kula-app/OnLaunch-iOS-Client.svg" />
   </a>
 </p>
 
 <p align="center">
-    <sub>Created and maintained by <a href="https://kula.app">kula.app</a> and all the amazing <a href="https://github.com/kula-app/OnLaunch-iOS-Client/graphs/contributors">contributors</a>.</sub>
+  <sub>Created and maintained by <a href="https://kula.app">kula.app</a> and all the amazing <a href="https://github.com/kula-app/OnLaunch-iOS-Client/graphs/contributors">contributors</a>.</sub>
 </p>
 
 [OnLaunch](https://github.com/kula-app/OnLaunch) is a service allowing app developers to notify app users about updates, warnings and maintenance.
 Our open-source framework provides an easy-to-integrate client to communicate with the backend and display the user interface.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/kula-app/OnLaunch-iOS-Client/main/res/ios_onlaunch_example.png" alt="OnLaunch iOS" width="300"/>
+  <img
+    src="https://raw.githubusercontent.com/kula-app/OnLaunch-iOS-Client/main/res/ios_onlaunch_example.png"
+    alt="OnLaunch iOS"
+    width="300"
+  />
 </p>
 
 ## Features
