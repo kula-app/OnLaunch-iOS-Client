@@ -9,10 +9,11 @@ setup:
     brew bundle
     swift package resolve
 
-# Build the SDK for iOS and macOS. Pass -configuration Release to verify optimized builds.
+# Build the SDK for iOS, macOS, and tvOS. Pass -configuration Release to verify optimized builds.
 build *args:
     just build-ios "$@"
     just build-macos "$@"
+    just build-tvos "$@"
 
 # Build the SDK for the iOS Simulator with warnings as errors.
 build-ios *args:
@@ -21,6 +22,10 @@ build-ios *args:
 # Build the SDK for macOS with warnings as errors.
 build-macos *args:
     just _xcode build-sdk-macos -workspace . -scheme OnLaunch-iOS-Client -destination 'generic/platform=macOS' build "$@"
+
+# Build the SDK for the tvOS Simulator with warnings as errors.
+build-tvos *args:
+    just _xcode build-sdk-tvos -workspace . -scheme OnLaunch-iOS-Client -destination 'generic/platform=tvOS Simulator' build "$@"
 
 # Generate a static DocC site. Pass the Pages base path when publishing.
 docs hosting-base-path="" *args:
@@ -38,10 +43,11 @@ docs hosting-base-path="" *args:
     # DocC keeps module pages under /documentation; the site root is only an entry point.
     printf '%s\n' '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=./documentation/onlaunch/"><title>OnLaunch Documentation</title></head><body><a href="./documentation/onlaunch/">OnLaunch Documentation</a></body></html>' > .build/documentation/index.html
 
-# Run SDK tests on iOS and macOS. Pass --sanitize for AddressSanitizer.
+# Run SDK tests on iOS, macOS, and tvOS. Pass --sanitize for AddressSanitizer.
 test *args:
     just test-ios "$@"
     just test-macos "$@"
+    just test-tvos "$@"
 
 # Run iOS SDK tests. Override DESTINATION to select an installed simulator.
 test-ios *args:
@@ -50,6 +56,10 @@ test-ios *args:
 # Run macOS SDK tests.
 test-macos *args:
     just _test test-sdk-macos 'platform=macOS' "$@"
+
+# Run tvOS SDK tests. Override DESTINATION to select an installed simulator.
+test-tvos *args:
+    just _test test-sdk-tvos "${DESTINATION:-platform=tvOS Simulator,name=Apple TV 4K (3rd generation)}" "$@"
 
 # Run SDK tests with coverage, testability, and optional AddressSanitizer.
 [private]
@@ -98,6 +108,19 @@ build-example-macos-swiftui *args:
 build-example-macos-appkit *args:
     just _build-example macOS-AppKit "$@"
 
+# Build both tvOS examples.
+build-example-tvos *args:
+    just build-example-tvos-swiftui "$@"
+    just build-example-tvos-uikit "$@"
+
+# Build the tvOS SwiftUI example.
+build-example-tvos-swiftui *args:
+    just _build-example tvOS-SwiftUI "$@"
+
+# Build the tvOS UIKit example.
+build-example-tvos-uikit *args:
+    just _build-example tvOS-UIKit "$@"
+
 # Build an example with its platform destination.
 [private]
 _build-example name *args: generate
@@ -105,6 +128,7 @@ _build-example name *args: generate
     set -euo pipefail
     case "$1" in
         macOS-*) destination='generic/platform=macOS' ;;
+        tvOS-*) destination='generic/platform=tvOS Simulator' ;;
         *) destination='generic/platform=iOS Simulator' ;;
     esac
     just _xcode "build-$1" -project Examples/Examples.xcodeproj -scheme "$1" -destination "${DESTINATION:-$destination}" build "${@:2}"

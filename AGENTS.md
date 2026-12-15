@@ -14,7 +14,7 @@
 
 ## Verification
 
-- Run the narrowest relevant check first. Forward Xcode test filters through `just test-ios` or `just test-macos`, for example `just test-ios -only-testing:OnLaunchTests/SomeTestClass` with an existing test class.
+- Run the narrowest relevant check first. Forward Xcode test filters through `just test-ios`, `just test-macos`, or `just test-tvos`, for example `just test-ios -only-testing:OnLaunchTests/SomeTestClass` with an existing test class.
 - After Swift edits, run `just format` before the final `just lint`.
 - Before handing back SDK or build changes, run:
 
@@ -27,6 +27,7 @@
   just build-example-ios-swiftui -configuration Release
   just build-example-ios-uikit -configuration Release
   just build-example-macos -configuration Release
+  just build-example-tvos -configuration Release
   ```
 
 - Use `DESTINATION` to select an installed simulator when the default is unavailable. Report the destination used.
