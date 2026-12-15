@@ -71,11 +71,17 @@ class DataMapper {
             // tvOS has neither an in-app browser nor a share sheet.
             guard target == .systemBrowser else { return nil }
         #endif
+        #if os(visionOS)
+            // Safari view controllers redirect to the system browser on visionOS.
+            let supportedTarget: LinkAction.Target? = target == nil || target == .inAppBrowser ? .systemBrowser : target
+        #else
+            let supportedTarget = target
+        #endif
         return Action(
             kind: .link(
                 .init(
                     url: url,
-                    target: target
+                    target: supportedTarget
                 )),
             title: dto.title
         )

@@ -201,12 +201,19 @@ public class OnLaunch: NSObject {
 
         // Set the request context for server-side rule evaluation
         let locale = Locale.autoupdatingCurrent
+        #if os(visionOS)
+            let languageCode = locale.language.languageCode?.identifier
+            let regionCode = locale.region?.identifier
+        #else
+            let languageCode = locale.languageCode
+            let regionCode = locale.regionCode
+        #endif
         let context = RequestContext(
             bundleId: options.bundleId ?? Bundle.main.bundleIdentifier,
             bundleVersion: options.bundleVersion ?? Bundle.main.infoDictionary?["CFBundleVersion"] as? String,
             locale: locale.identifier,
-            localeLanguageCode: locale.languageCode,
-            localeRegionCode: locale.regionCode,
+            localeLanguageCode: languageCode,
+            localeRegionCode: regionCode,
             platformName: platformName,
             platformVersion: platformVersion,
             releaseVersion: options.releaseVersion ?? Bundle.main.infoDictionary?["CFBundleShortVersionString"]

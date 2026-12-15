@@ -4,6 +4,7 @@ options:
     iOS: "15.0"
     macOS: "12.0"
     tvOS: "15.0"
+    visionOS: "1.0"
   createIntermediateGroups: true
 packages:
   OnLaunch:
@@ -122,6 +123,38 @@ targets:
         PRODUCT_NAME: ExampleTVUIKit
         PRODUCT_MODULE_NAME: ExampleTVUIKit
         PRODUCT_BUNDLE_IDENTIFIER: app.kula.onlaunch.ExampleTVUIKit
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+    scheme: {}
+  visionOS-SwiftUI:
+    type: application
+    platform: visionOS
+    sources:
+      - path: iOS-SwiftUI/App/Sources
+    dependencies:
+      - package: OnLaunch
+    settings:
+      base:
+        TARGETED_DEVICE_FAMILY: "7"
+        PRODUCT_NAME: ExampleVisionSwiftUI
+        PRODUCT_MODULE_NAME: ExampleVisionSwiftUI
+        PRODUCT_BUNDLE_IDENTIFIER: app.kula.onlaunch.ExampleVisionSwiftUI
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+    scheme: {}
+  visionOS-UIKit:
+    type: application
+    platform: visionOS
+    sources:
+      - path: tvOS-UIKit/App/Sources
+    dependencies:
+      - package: OnLaunch
+    settings:
+      base:
+        TARGETED_DEVICE_FAMILY: "7"
+        PRODUCT_NAME: ExampleVisionUIKit
+        PRODUCT_MODULE_NAME: ExampleVisionUIKit
+        PRODUCT_BUNDLE_IDENTIFIER: app.kula.onlaunch.ExampleVisionUIKit
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
     scheme: {}

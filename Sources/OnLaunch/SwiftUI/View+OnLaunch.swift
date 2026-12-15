@@ -26,14 +26,22 @@ public struct OnLaunchModifier: ViewModifier {
         // Listening for scene phase changes can be used to trigger OnLaunch checks
         let listeningContent =
             content
-            .onChange(of: scenePhase) { newPhase in
-                switch newPhase {
-                case .active:
-                    OnLaunch.check()
-                default:
-                    break
+            #if os(visionOS)
+                .onChange(of: scenePhase) {
+                    if scenePhase == .active {
+                        OnLaunch.check()
+                    }
                 }
-            }
+            #else
+                .onChange(of: scenePhase) { newPhase in
+                    switch newPhase {
+                    case .active:
+                        OnLaunch.check()
+                    default:
+                        break
+                    }
+                }
+            #endif
         if let client = OnLaunch.shared {
             listeningContent
                 .onReceive(client.currentMessage) { message in
