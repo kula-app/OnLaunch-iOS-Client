@@ -64,7 +64,7 @@ DESTINATION='platform=tvOS Simulator,name=Apple TV 4K (3rd generation)' just tes
 
 Build, test, and example recipes treat Swift and C-family compiler warnings as errors and forward additional arguments to Xcode. Build output and test results are written to `DerivedData`, matching CI.
 
-CI runs static checks on Linux through `lint.yml`. The `test.yml` workflow has separate iOS, macOS, and tvOS matrix jobs. iOS and tvOS run on versions 18, 26, and 27, and macOS runs on the `macos-26` and `xcode-27` runners. Every lane builds its platform's SDK and examples in Release without enabling testability and runs Debug SDK tests with AddressSanitizer. Every lane also runs compiler-backed analysis of SDK imports and declarations for its platform.
+CI runs static checks on Linux through `lint.yml`. The `test.yml` workflow has separate iOS, macOS, and tvOS matrix jobs. iOS and tvOS run on versions 18, 26, and 27, and macOS runs on the `macos-26` and `xcode-27` runners. Every lane builds its platform's SDK and examples in Release without enabling testability and runs Debug SDK tests with AddressSanitizer. Only the Xcode 27 lane for each platform runs compiler-backed SwiftLint analysis of SDK imports and declarations.
 
 Configure the repository ruleset to require Lint, all iOS, macOS, and tvOS build-and-test lanes, and documentation checks before merging, together with code-owner approval and dismissal of stale approvals. Changes to checks, test coverage, and lint or formatter suppressions require human review. Keep exceptions narrowly scoped and explain their rationale.
 

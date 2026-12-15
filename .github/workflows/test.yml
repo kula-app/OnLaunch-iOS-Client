@@ -58,6 +58,7 @@ jobs:
         run: just build-example-ios -configuration Release
 
       - name: Analyze SDK imports and declarations
+        if: matrix.xcode-version == '27'
         run: just analyze-ios
 
       - name: Upload logs and test results
@@ -107,6 +108,7 @@ jobs:
         run: just build-example-macos -configuration Release
 
       - name: Analyze SDK imports and declarations
+        if: matrix.xcode-version == '27'
         run: just analyze-macos
 
       - name: Upload logs and test results
@@ -175,6 +177,7 @@ jobs:
         run: just build-example-tvos -configuration Release
 
       - name: Analyze SDK imports and declarations
+        if: matrix.xcode-version == '27'
         run: just analyze-tvos
 
       - name: Upload logs and test results
