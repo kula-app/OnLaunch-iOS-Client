@@ -1,10 +1,10 @@
 # ``OnLaunch``
 
-Display update notices, warnings, and maintenance messages in iOS apps.
+Display update notices, warnings, and maintenance messages in iOS and macOS apps.
 
 ## Overview
 
-OnLaunch fetches messages from the OnLaunch service and presents them in SwiftUI or UIKit. Configure the client with your app's public key and customize its presentation through the client options and theme.
+OnLaunch fetches messages from the OnLaunch service and presents them in SwiftUI, UIKit, or AppKit. Configure the client with your app's public key and customize its presentation through the client options and theme.
 
 See the [integration guide](https://github.com/kula-app/OnLaunch-iOS-Client#usage) for SwiftUI and UIKit setup.
 

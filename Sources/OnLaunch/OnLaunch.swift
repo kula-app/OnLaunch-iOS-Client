@@ -1,7 +1,12 @@
 import Combine
 import SwiftUI
-import UIKit
 import os.log
+
+#if os(macOS)
+    import AppKit
+#else
+    import UIKit
+#endif
 
 /// Fetches remote messages and presents them in the configured host interface.
 @MainActor
@@ -21,11 +26,16 @@ public class OnLaunch: NSObject {
         /// If this is set to `false` you need to manually call `OnLaunch.check()`.
         public var shouldCheckOnConfigure = true
 
-        /// Scene used to host the OnLaunch UI
-        public weak var hostScene: UIScene?
+        #if os(macOS)
+            /// View controller used to present OnLaunch messages as AppKit sheets.
+            public weak var hostViewController: NSViewController?
+        #else
+            /// Scene used to host the OnLaunch UI
+            public weak var hostScene: UIScene?
 
-        /// View controller used to host the OnLaunch UI
-        public weak var hostViewController: UIViewController?
+            /// View controller used to host the OnLaunch UI
+            public weak var hostViewController: UIViewController?
+        #endif
 
         /// Custom theme used by the UI
         public var theme = Theme.standard
@@ -180,6 +190,15 @@ public class OnLaunch: NSObject {
                 .appendingPathComponent("messages"))
         request.setValue(options.publicKey, forHTTPHeaderField: "X-API-Key")
 
+        #if os(macOS)
+            let platformName = "macOS"
+            let version = ProcessInfo.processInfo.operatingSystemVersion
+            let platformVersion = "\(version.majorVersion).\(version.minorVersion).\(version.patchVersion)"
+        #else
+            let platformName = UIDevice.current.systemName
+            let platformVersion = UIDevice.current.systemVersion
+        #endif
+
         // Set the request context for server-side rule evaluation
         let locale = Locale.autoupdatingCurrent
         let context = RequestContext(
@@ -188,8 +207,8 @@ public class OnLaunch: NSObject {
             locale: locale.identifier,
             localeLanguageCode: locale.languageCode,
             localeRegionCode: locale.regionCode,
-            platformName: UIDevice.current.systemName,
-            platformVersion: UIDevice.current.systemVersion,
+            platformName: platformName,
+            platformVersion: platformVersion,
             releaseVersion: options.releaseVersion ?? Bundle.main.infoDictionary?["CFBundleShortVersionString"]
                 as? String
         )
@@ -272,44 +291,68 @@ public class OnLaunch: NSObject {
             return
         }
 
-        // Otherwise present the view controller as usual using UIKit modal presentation
-        let hostingController = UIHostingController(
-            rootView: containerViewFor(
-                message: message,
-                completionHandler: {
-                    completionHandler(message)
-                }))
-        hostingController.isModalInPresentation = true
-
-        // Find the view controller used to present the OnLaunch UI
-        let presentingViewController: UIViewController
-        if let scene = options.hostScene {
-            os_log(
-                "Configured to use host scene: %@",
-                log: .onlaunch, type: .debug,
-                scene.description)
-            guard let windowScene = scene as? UIWindowScene else {
-                assertionFailure("Hosting scene is not an UIWindowScene, can't use it to present the UI")
-                return
-            }
-            guard let keyViewController = windowScene.keyWindow?.rootViewController else {
-                assertionFailure(
-                    "Hosting scene has no key window or root view controller set, can't use it to the present the UI")
-                return
-            }
-            presentingViewController = keyViewController
-        } else if let configuredHostViewController = options.hostViewController {
-            os_log(
-                "Configured to use host view controller: %@",
-                log: .onlaunch, type: .debug,
-                configuredHostViewController.description)
-            presentingViewController = configuredHostViewController
-        } else {
-            assertionFailure(
-                "Host scene or view controller is not configured, did you forget to set it in 'OnLaunch.configure { ... }'?"
-            )
-            return
-        }
-        presentingViewController.present(hostingController, animated: true)
+        presentInHost(message: message, completionHandler: completionHandler)
     }
+
+    #if os(macOS)
+        private func presentInHost(message: Message, completionHandler: @escaping (Message) -> Void) {
+            guard let host = options.hostViewController else {
+                assertionFailure("Host view controller is not configured in 'OnLaunch.configure { ... }'")
+                return
+            }
+            let hostingController = NSHostingController(rootView: AnyView(EmptyView()))
+            hostingController.rootView = AnyView(
+                containerViewFor(message: message) { [weak host, weak hostingController] in
+                    if let hostingController {
+                        host?.dismiss(hostingController)
+                    }
+                    completionHandler(message)
+                }
+            )
+            host.presentAsSheet(hostingController)
+        }
+    #else
+        private func presentInHost(message: Message, completionHandler: @escaping (Message) -> Void) {
+            // Otherwise present the view controller as usual using UIKit modal presentation
+            let hostingController = UIHostingController(
+                rootView: containerViewFor(
+                    message: message,
+                    completionHandler: {
+                        completionHandler(message)
+                    }))
+            hostingController.isModalInPresentation = true
+
+            // Find the view controller used to present the OnLaunch UI
+            let presentingViewController: UIViewController
+            if let scene = options.hostScene {
+                os_log(
+                    "Configured to use host scene: %@",
+                    log: .onlaunch, type: .debug,
+                    scene.description)
+                guard let windowScene = scene as? UIWindowScene else {
+                    assertionFailure("Hosting scene is not an UIWindowScene, can't use it to present the UI")
+                    return
+                }
+                guard let keyViewController = windowScene.keyWindow?.rootViewController else {
+                    assertionFailure(
+                        "Hosting scene has no key window or root view controller set, can't use it to the present the UI"
+                    )
+                    return
+                }
+                presentingViewController = keyViewController
+            } else if let configuredHostViewController = options.hostViewController {
+                os_log(
+                    "Configured to use host view controller: %@",
+                    log: .onlaunch, type: .debug,
+                    configuredHostViewController.description)
+                presentingViewController = configuredHostViewController
+            } else {
+                assertionFailure(
+                    "Host scene or view controller is not configured, did you forget to set it in 'OnLaunch.configure { ... }'?"
+                )
+                return
+            }
+            presentingViewController.present(hostingController, animated: true)
+        }
+    #endif
 }

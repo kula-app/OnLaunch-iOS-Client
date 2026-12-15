@@ -5,6 +5,7 @@ struct MessageView: View {
 
     @Environment(\.theme) private var theme: Theme
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) private var openURL
 
     // MARK: - State
 
@@ -30,7 +31,11 @@ struct MessageView: View {
                         Image(systemName: "xmark.circle.fill")
                             .symbolRenderingMode(.palette)
                             .resizable()
-                            .foregroundStyle(Color(uiColor: .systemGray), Color(uiColor: .systemGray5))
+                            #if os(macOS)
+                                .foregroundStyle(Color(nsColor: .systemGray), Color(nsColor: .controlBackgroundColor))
+                            #else
+                                .foregroundStyle(Color(uiColor: .systemGray), Color(uiColor: .systemGray5))
+                            #endif
                             .frame(width: 30, height: 30)
                             .padding(7)
                     }
@@ -58,8 +63,16 @@ struct MessageView: View {
             .padding(.horizontal, 16)
         }
         .padding(.vertical, 12)
+        #if os(macOS)
+            .frame(width: 480, height: 480)
+            .interactiveDismissDisabled()
+        #endif
         .sheet(item: $presentedLinkUrl) { url in
-            SafariView(url: url)
+            #if os(macOS)
+                BrowserView(url: url)
+            #else
+                SafariView(url: url)
+            #endif
         }
         .shareSheet(items: $shareSheetItems)
     }
@@ -84,7 +97,7 @@ struct MessageView: View {
                 else {
                     return assertionFailure("Failed to create App Store store page url")
                 }
-                UIApplication.shared.open(url) { success in
+                openURL(url) { success in
                     if !success {
                         assertionFailure("Failed to open URL: \(url)")
                     }
@@ -97,7 +110,7 @@ struct MessageView: View {
                 case .shareSheet:
                     shareSheetItems = [link.url]
                 case .systemBrowser:
-                    UIApplication.shared.open(link.url) { success in
+                    openURL(link.url) { success in
                         if !success {
                             assertionFailure("Failed to open URL in system browser: \(link.url)")
                         }

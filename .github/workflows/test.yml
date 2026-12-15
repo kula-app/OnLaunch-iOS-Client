@@ -1,4 +1,4 @@
-name: Test
+name: Build and Test
 
 on:
   workflow_call:
@@ -8,26 +8,23 @@ permissions:
   contents: read
 
 jobs:
-  test:
-    name: ${{ matrix.name }}
+  ios:
+    name: iOS ${{ matrix.os-version }}
     runs-on: ${{ matrix.runs-on }}
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         include:
-          - name: Test - iOS 18
-            runs-on: macos-15
+          - runs-on: macos-15
             xcode-version: "16.4"
             os-version: "18"
             device: iPhone 16 Pro
-          - name: Test - iOS 26
-            runs-on: macos-26
+          - runs-on: macos-26
             xcode-version: "26"
             os-version: "26"
             device: iPhone 17 Pro
-          - name: Test - iOS 27
-            runs-on: xcode-27
+          - runs-on: xcode-27
             xcode-version: "27"
             os-version: "27"
             device: iPhone 18 Pro
@@ -35,11 +32,14 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - name: Set up test tools
+      - name: Set up build and test tools
         uses: ./.github/actions/setup-tools
         with:
-          profile: test
+          profile: build
           xcode-version: ${{ matrix.xcode-version }}
+
+      - name: Build SDK
+        run: just build-ios -configuration Release
 
       - name: Wait for iOS Simulator
         id: simulator
@@ -52,15 +52,68 @@ jobs:
       - name: Run SDK tests
         env:
           DESTINATION: platform=iOS Simulator,id=${{ steps.simulator.outputs.udid }}
-        run: just test --sanitize -configuration Debug
+        run: just test-ios --sanitize -configuration Debug
 
-      - name: Upload test logs and results
+      - name: Build examples
+        run: just build-example-ios -configuration Release
+
+      - name: Analyze SDK imports and declarations
+        if: matrix.xcode-version == '26'
+        run: just analyze
+
+      - name: Upload logs and test results
         if: failure() || cancelled()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: ${{ matrix.name }}
+          name: ios-${{ matrix.os-version }}-logs
           path: |
-            DerivedData/test-sdk.log
+            DerivedData/*.log
+            DerivedData/Logs/Test/*.xcresult
+            .build/compiler-analysis.log
+          retention-days: 7
+
+      - name: Run CI diagnostics
+        if: failure()
+        uses: philprime/diagnostics-action@af83b384f4aa898a9000ef8d580f11744208bd86 # v0.0.3
+
+  macos:
+    name: macOS - Xcode ${{ matrix.xcode-version }}
+    runs-on: ${{ matrix.runs-on }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runs-on: macos-26
+            xcode-version: "26"
+          - runs-on: xcode-27
+            xcode-version: "27"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Set up build and test tools
+        uses: ./.github/actions/setup-tools
+        with:
+          profile: build
+          xcode-version: ${{ matrix.xcode-version }}
+
+      - name: Build SDK
+        run: just build-macos -configuration Release
+
+      - name: Run SDK tests
+        run: just test-macos --sanitize -configuration Debug
+
+      - name: Build examples
+        run: just build-example-macos -configuration Release
+
+      - name: Upload logs and test results
+        if: failure() || cancelled()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: macos-xcode-${{ matrix.xcode-version }}-logs
+          path: |
+            DerivedData/*.log
             DerivedData/Logs/Test/*.xcresult
           retention-days: 7
 

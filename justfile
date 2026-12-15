@@ -9,9 +9,18 @@ setup:
     brew bundle
     swift package resolve
 
-# Build the SDK for the iOS Simulator with warnings as errors. Pass -configuration Release to verify optimized builds.
+# Build the SDK for iOS and macOS. Pass -configuration Release to verify optimized builds.
 build *args:
-    just _xcode build-sdk -workspace . -scheme OnLaunch-iOS-Client -destination 'generic/platform=iOS Simulator' build "$@"
+    just build-ios "$@"
+    just build-macos "$@"
+
+# Build the SDK for the iOS Simulator with warnings as errors.
+build-ios *args:
+    just _xcode build-sdk-ios -workspace . -scheme OnLaunch-iOS-Client -destination 'generic/platform=iOS Simulator' build "$@"
+
+# Build the SDK for macOS with warnings as errors.
+build-macos *args:
+    just _xcode build-sdk-macos -workspace . -scheme OnLaunch-iOS-Client -destination 'generic/platform=macOS' build "$@"
 
 # Generate a static DocC site. Pass the Pages base path when publishing.
 docs hosting-base-path="" *args:
@@ -29,26 +38,76 @@ docs hosting-base-path="" *args:
     # DocC keeps module pages under /documentation; the site root is only an entry point.
     printf '%s\n' '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=./documentation/onlaunch/"><title>OnLaunch Documentation</title></head><body><a href="./documentation/onlaunch/">OnLaunch Documentation</a></body></html>' > .build/documentation/index.html
 
-# Run SDK tests. Pass --sanitize for AddressSanitizer or override DESTINATION to select a simulator.
+# Run SDK tests on iOS and macOS. Pass --sanitize for AddressSanitizer.
 test *args:
+    just test-ios "$@"
+    just test-macos "$@"
+
+# Run iOS SDK tests. Override DESTINATION to select an installed simulator.
+test-ios *args:
+    just _test test-sdk-ios "${DESTINATION:-platform=iOS Simulator,name=iPhone 17 Pro}" "$@"
+
+# Run macOS SDK tests.
+test-macos *args:
+    just _test test-sdk-macos 'platform=macOS' "$@"
+
+# Run SDK tests with coverage, testability, and optional AddressSanitizer.
+[private]
+_test log-name destination *args:
     #!/usr/bin/env bash
     set -euo pipefail
-    xcode_args=(-workspace . -scheme OnLaunch-iOS-Client -destination "${DESTINATION:-platform=iOS Simulator,name=iPhone 17 Pro}" -enableCodeCoverage YES ENABLE_TESTABILITY=YES build test)
+    log_name="$1"
+    destination="$2"
+    shift 2
+    xcode_args=(-workspace . -scheme OnLaunch-iOS-Client -destination "$destination" -enableCodeCoverage YES ENABLE_TESTABILITY=YES build test)
     for arg in "$@"; do
         case "$arg" in
             --sanitize) xcode_args+=(-enableAddressSanitizer YES) ;;
             *) xcode_args+=("$arg") ;;
         esac
     done
-    just _xcode test-sdk "${xcode_args[@]}"
+    just _xcode "$log_name" "${xcode_args[@]}"
 
 # Generate the example project from its XcodeGen specification.
 generate:
     xcodegen generate --spec Examples/project.yml
 
-# Build an example, e.g. just build-example iOS-SwiftUI.
-build-example name *args: generate
-    just _xcode "build-$1" -project Examples/Examples.xcodeproj -scheme "$1" -destination 'generic/platform=iOS Simulator' build "${@:2}"
+# Build both iOS examples.
+build-example-ios *args:
+    just build-example-ios-swiftui "$@"
+    just build-example-ios-uikit "$@"
+
+# Build the iOS SwiftUI example.
+build-example-ios-swiftui *args:
+    just _build-example iOS-SwiftUI "$@"
+
+# Build the iOS UIKit example.
+build-example-ios-uikit *args:
+    just _build-example iOS-UIKit "$@"
+
+# Build both macOS examples.
+build-example-macos *args:
+    just build-example-macos-swiftui "$@"
+    just build-example-macos-appkit "$@"
+
+# Build the macOS SwiftUI example.
+build-example-macos-swiftui *args:
+    just _build-example macOS-SwiftUI "$@"
+
+# Build the macOS AppKit example.
+build-example-macos-appkit *args:
+    just _build-example macOS-AppKit "$@"
+
+# Build an example with its platform destination.
+[private]
+_build-example name *args: generate
+    #!/usr/bin/env bash
+    set -euo pipefail
+    case "$1" in
+        macOS-*) destination='generic/platform=macOS' ;;
+        *) destination='generic/platform=iOS Simulator' ;;
+    esac
+    just _xcode "build-$1" -project Examples/Examples.xcodeproj -scheme "$1" -destination "${DESTINATION:-$destination}" build "${@:2}"
 
 # Apply Swift and dprint formatting, including examples.
 format:
@@ -76,7 +135,7 @@ analyze:
     set -euo pipefail
     build_dir="$(mktemp -d)"
     trap 'rm -rf "$build_dir"' EXIT
-    DERIVED_DATA_PATH="$build_dir" XCODEBUILD_LOG_PATH="$PWD/.build/compiler-analysis.log" just build -configuration Debug SWIFT_COMPILATION_MODE=singlefile
+    DERIVED_DATA_PATH="$build_dir" XCODEBUILD_LOG_PATH="$PWD/.build/compiler-analysis.log" just build-ios -configuration Debug SWIFT_COMPILATION_MODE=singlefile
     swiftlint analyze --strict --config .swiftlint.yml --compiler-log-path .build/compiler-analysis.log
 
 # Use the same build output and log formatting locally and in CI.
@@ -87,4 +146,4 @@ _xcode log-name +args:
     log_path="${XCODEBUILD_LOG_PATH:-${DERIVED_DATA_PATH:-DerivedData}/$1.log}"
     shift
     mkdir -p "$(dirname "$log_path")"
-    env NSUnbufferedIO=YES xcodebuild -sdk iphonesimulator -derivedDataPath "${DERIVED_DATA_PATH:-DerivedData}" CODE_SIGNING_ALLOWED=NO SWIFT_TREAT_WARNINGS_AS_ERRORS=YES GCC_TREAT_WARNINGS_AS_ERRORS=YES "$@" 2>&1 | tee "$log_path" | xcbeautify --preserve-unbeautified
+    env NSUnbufferedIO=YES xcodebuild -derivedDataPath "${DERIVED_DATA_PATH:-DerivedData}" CODE_SIGNING_ALLOWED=NO SWIFT_TREAT_WARNINGS_AS_ERRORS=YES GCC_TREAT_WARNINGS_AS_ERRORS=YES "$@" 2>&1 | tee "$log_path" | xcbeautify --preserve-unbeautified
