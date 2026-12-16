@@ -3,6 +3,8 @@ name: Build and Test
 on:
   workflow_call:
   workflow_dispatch:
+  schedule:
+    - cron: "0 3 * * *"
 
 permissions:
   contents: read
@@ -196,6 +198,8 @@ jobs:
         uses: philprime/diagnostics-action@af83b384f4aa898a9000ef8d580f11744208bd86 # v0.0.3
 
   visionos:
+    # Keep flaky visionOS lanes in the nightly schedule only (03:00 UTC).
+    if: github.event_name == 'schedule'
     name: visionOS ${{ matrix.os-version }}
     runs-on: ${{ matrix.runs-on }}
     timeout-minutes: 30
@@ -206,15 +210,12 @@ jobs:
           - runs-on: macos-15
             xcode-version: "16.4"
             os-version: "2"
-            device: Apple Vision Pro
           - runs-on: macos-26
             xcode-version: "26"
             os-version: "26"
-            device: Apple Vision Pro
           - runs-on: xcode-27
             xcode-version: "27"
             os-version: "27"
-            device: Apple Vision Pro
     steps:
       - name: Checkout
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -234,7 +235,7 @@ jobs:
         with:
           platform: visionOS
           os-version: ${{ matrix.os-version }}
-          device: ${{ matrix.device }}
+          device: Apple Vision Pro
           boot: true
 
       - name: Run SDK tests
