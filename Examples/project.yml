@@ -1,5 +1,7 @@
 name: Examples
 options:
+  minimumXcodeGenVersion: 2.44.1
+  defaultSourceDirectoryType: syncedFolder
   deploymentTarget:
     iOS: "15.0"
     macOS: "12.0"
@@ -50,6 +52,7 @@ targets:
       - path: iOS-UIKit/App/Sources
       - path: iOS-UIKit/App/Resources
       - path: iOS-UIKit/App/Configurations
+        type: group
         buildPhase: none
     dependencies:
       - package: OnLaunch
