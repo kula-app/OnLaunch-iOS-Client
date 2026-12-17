@@ -153,12 +153,16 @@ public class OnLaunch: NSObject {
 
     // MARK: - Internal Methods
 
-    /// Helper function used to setup the completion handler for SwiftUI hosted views
-    func swiftUIContainerViewFor(message: Message) -> some View {
-        containerViewFor(
-            message: message,
-            completionHandler: swiftUIDismissCompletionHandler
-        )
+    /// Builds the SDK UI with a host-owned dismissal request, separate from queue completion.
+    func swiftUIContainerViewFor(message: Message, completionHandler: @escaping () -> Void) -> some View {
+        containerViewFor(message: message, completionHandler: completionHandler)
+    }
+
+    /// Advances the queue only after SwiftUI has finished dismissing the current sheet.
+    func completeSwiftUIPresentation() {
+        let completionHandler = swiftUIDismissCompletionHandler
+        swiftUIDismissCompletionHandler = {}
+        completionHandler()
     }
 
     /// Creates the fully configured message view for the given `message`

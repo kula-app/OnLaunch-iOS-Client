@@ -33,6 +33,7 @@ repos:
         entry: dprint
         language: system
         files: \.(json|md|toml|yaml|yml)$
+        exclude: \.docc/.*\.md$
         args:
           - fmt
 
