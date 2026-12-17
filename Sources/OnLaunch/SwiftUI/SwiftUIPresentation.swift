@@ -10,6 +10,7 @@ final class SwiftUIPresentation: ObservableObject {
     private var client: OnLaunch?
     private var subscription: AnyCancellable?
     private var pendingMessage: Message?
+    private var presentedPresentationID: UUID?
     private var isEnabled = false
     private var presentationPolicy: OnLaunch.PresentationPolicy = .deferred
     private let checkForMessages: @MainActor () -> Void
@@ -60,16 +61,20 @@ final class SwiftUIPresentation: ObservableObject {
     }
 
     func didDismiss() {
-        guard isPresented else { return }
+        guard isPresented, let presentationID = presentedPresentationID else { return }
         presentedMessage = nil
-        pendingMessage = nil
+        presentedPresentationID = nil
         isPresented = false
-        // The SDK may publish its next queued message synchronously. Finish the current sheet first.
-        client?.completeSwiftUIPresentation()
+        // Another window may already have advanced the queue. Complete only this sheet's presentation,
+        // then catch up with the latest pending message if its completion was stale.
+        client?.completeSwiftUIPresentation(id: presentationID)
+        presentPendingMessage()
     }
 
     private func presentPendingMessage() {
         guard isEnabled, presentationPolicy == .automatic, !isPresented, let pendingMessage else { return }
+        guard let presentationID = client?.swiftUIPresentationID else { return }
+        presentedPresentationID = presentationID
         isPresented = true
         presentedMessage = pendingMessage
     }

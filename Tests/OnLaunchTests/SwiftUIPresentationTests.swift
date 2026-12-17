@@ -125,6 +125,33 @@ final class SwiftUIPresentationTests: XCTestCase {
     }
 
     @MainActor
+    func testStaleWindowDismissalDoesNotCompleteNewerMessage() async throws {
+        let fixture = try SwiftUIPresentationFixture()
+        defer { fixture.cleanup() }
+        let firstWindow = SwiftUIPresentation()
+        let secondWindow = SwiftUIPresentation()
+        firstWindow.update(isEnabled: true, presentationPolicy: .automatic) { _ in }
+        secondWindow.update(isEnabled: true, presentationPolicy: .automatic) { _ in }
+        try await fetchMessage(client: fixture.client)
+        XCTAssertEqual(firstWindow.presentedMessage?.id, 900001)
+        XCTAssertEqual(secondWindow.presentedMessage?.id, 900001)
+
+        firstWindow.requestDismissal()
+        firstWindow.didDismiss()
+        XCTAssertEqual(firstWindow.presentedMessage?.id, 900002)
+        XCTAssertEqual(secondWindow.presentedMessage?.id, 900001)
+
+        secondWindow.requestDismissal()
+        secondWindow.didDismiss()
+
+        XCTAssertFalse(fixture.storage.isMessageMarkedAsPresented(id: 900002))
+        XCTAssertEqual(fixture.client.currentMessage.value?.id, 900002)
+        XCTAssertEqual(firstWindow.presentedMessage?.id, 900002)
+        XCTAssertEqual(secondWindow.presentedMessage?.id, 900002)
+        XCTAssertTrue(secondWindow.isPresented)
+    }
+
+    @MainActor
     private func fetchMessage(client: OnLaunch) async throws {
         let receivedMessage = expectation(description: "Message fetched")
         let subscription = client.currentMessage.compactMap { $0 }.prefix(1).sink { _ in

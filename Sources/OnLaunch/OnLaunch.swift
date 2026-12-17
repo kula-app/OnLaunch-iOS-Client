@@ -131,6 +131,9 @@ public class OnLaunch: NSObject {
     /// The message which is currently presented
     var currentMessage = CurrentValueSubject<Message?, Never>(nil)
 
+    /// Distinguishes queue presentations, including repeated presentations of the same blocking message.
+    private(set) var swiftUIPresentationID: UUID?
+
     /// Completion handler used by the SwiftUI implementation
     private var swiftUIDismissCompletionHandler: () -> Void = {}
 
@@ -158,8 +161,10 @@ public class OnLaunch: NSObject {
         containerViewFor(message: message, completionHandler: completionHandler)
     }
 
-    /// Advances the queue only after SwiftUI has finished dismissing the current sheet.
-    func completeSwiftUIPresentation() {
+    /// Advances only the matching presentation after SwiftUI has finished dismissing its sheet.
+    func completeSwiftUIPresentation(id: UUID) {
+        guard swiftUIPresentationID == id else { return }
+        swiftUIPresentationID = nil
         let completionHandler = swiftUIDismissCompletionHandler
         swiftUIDismissCompletionHandler = {}
         completionHandler()
@@ -282,6 +287,8 @@ public class OnLaunch: NSObject {
         }
         os_log("Moved message with id %i from queue to current message", log: .onlaunch, type: .debug, message.id)
         messageQueue.remove(at: 0)
+        // Publish identity before the message so every SwiftUI host captures the same queue presentation.
+        swiftUIPresentationID = options.isSwiftUIHost ? UUID() : nil
         currentMessage.send(message)
 
         present(message: message) { message in
